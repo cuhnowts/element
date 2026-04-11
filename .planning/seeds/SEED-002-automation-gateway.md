@@ -3,7 +3,7 @@ id: SEED-002
 status: dormant
 planted: 2026-04-10
 planted_during: v1.9 milestone start
-trigger_when: automation/integration work, plugin hosting, external service connectors
+trigger_when: automation/integration work, plugin hosting, external service connectors. OpenClaw is optional — just another plugin, not a dependency.
 scope: Large
 ---
 

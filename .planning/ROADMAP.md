@@ -144,7 +144,12 @@ Element is a desktop task orchestration platform built with Tauri 2.x (Rust) + R
   1. User can set and edit a deadline date on any project goal, and the deadline is visible on the goal hero card and in the hub goals tree
   2. Every project with an active goal shows a progress bar (percentage) computed from completed vs total tasks in the active phase
   3. User returning after days away can trigger "catch up" to bulk-skip or reschedule all overdue/stale tasks and start fresh from today
-**Plans**: TBD
+**Plans**: 4 plans
+Plans:
+- [ ] 47-00-PLAN.md — Wave 0: test stubs for progress, date-utils, DeadlineChip, CatchUpBanner, CatchUpDialog
+- [ ] 47-01-PLAN.md — Data foundation: migration, Rust models, Tauri commands, TS types, progress utility
+- [ ] 47-02-PLAN.md — Deadline + progress UI: DeadlineChip, GoalHeroCard, GoalsTree enhancements
+- [ ] 47-03-PLAN.md — Catch-up flow: banner, dialog, bulk skip/reschedule/keep actions
 
 ### Phase 48: Simplified Project View
 **Goal**: Users see their project through the lens of goals and tasks, not GSD implementation details
@@ -154,7 +159,12 @@ Element is a desktop task orchestration platform built with Tauri 2.x (Rust) + R
   1. Opening a project shows goal name, deadline, progress bar, and a flat list of actionable tasks as the default view -- no phases visible
   2. User can expand a "Technical Details" section to reveal the full phase/task tree when they need GSD-level detail
   3. The flat task list shows tasks from the current active phase in a sensible order (priority, then creation order)
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 48-01-PLAN.md — Pure functions (active phase detection, task sorting, deadline display) + StatusIcon extraction + GoalHeroCard enhancement
+- [ ] 48-02-PLAN.md — FlatTaskList component + ProjectDetail restructuring with Technical Details accordion
+
 **UI hint**: yes
 
 ### Phase 49: Goal-Oriented Briefing
@@ -166,7 +176,11 @@ Element is a desktop task orchestration platform built with Tauri 2.x (Rust) + R
   2. Briefing factors in today's meeting load and available free time when suggesting what to work on
   3. Tasks scheduled for yesterday that were not completed appear prominently at the top of the briefing as carryover
   4. When meeting load leaves insufficient time for approaching deadlines, the briefing surfaces a conflict warning
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 49-01-PLAN.md — TBD
+- [ ] 49-02-PLAN.md — TBD
+- [ ] 49-03-PLAN.md — TBD
 **UI hint**: yes
 
 ### Phase 50: Conversational Briefing
@@ -176,7 +190,11 @@ Element is a desktop task orchestration platform built with Tauri 2.x (Rust) + R
 **Success Criteria** (what must be TRUE):
   1. After the initial briefing renders, user can ask follow-up questions or push back on recommendations in a conversational flow
   2. The AI adapts its recommendations based on user responses within the session (e.g., "I want to focus on X today" reshapes the plan)
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 50-01-PLAN.md — TBD
+- [ ] 50-02-PLAN.md — TBD
+- [ ] 50-03-PLAN.md — TBD
 **UI hint**: yes
 
 ### Phase 51: Smart Scheduling & Execution Routing
@@ -187,7 +205,11 @@ Element is a desktop task orchestration platform built with Tauri 2.x (Rust) + R
   1. On days with heavy meeting load, the scheduler suggests smaller/quicker tasks that fit available time blocks
   2. AI automatically selects Quick, Medium, or GSD execution tier for new tasks based on goal complexity -- no manual tier picker needed
   3. User can see a goal-level capacity projection showing days remaining, hours available, and hours estimated to complete
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 51-01-PLAN.md — TBD
+- [ ] 51-02-PLAN.md — TBD
+- [ ] 51-03-PLAN.md — TBD
 
 ## Progress
 
@@ -244,8 +266,8 @@ Note: Phase 51 depends only on Phase 47 (not 49/50), so it could be parallelized
 | 44. MCP Plugin Tool Bridge | v1.8 | 0/1 | Complete | 2026-04-10 |
 | 45. Test Suite | v1.8 | 0/0 | Complete | 2026-04-10 |
 | 46. Bug Fixes | v1.8 | 0/1 | Complete | 2026-04-10 |
-| 47. Goal Model Foundation | v1.9 | 0/0 | Not started | - |
-| 48. Simplified Project View | v1.9 | 0/0 | Not started | - |
+| 47. Goal Model Foundation | v1.9 | 0/4 | Not started | - |
+| 48. Simplified Project View | v1.9 | 0/2 | Not started | - |
 | 49. Goal-Oriented Briefing | v1.9 | 0/0 | Not started | - |
 | 50. Conversational Briefing | v1.9 | 0/0 | Not started | - |
 | 51. Smart Scheduling & Execution Routing | v1.9 | 0/0 | Not started | - |
