@@ -128,7 +128,7 @@ Element is a desktop task orchestration platform built with Tauri 2.x (Rust) + R
 - Integer phases (47-51): Planned milestone work
 - Decimal phases (47.1, 47.2): Urgent insertions (marked with INSERTED)
 
-- [ ] **Phase 47: Goal Model Foundation** - Deadlines on goals, progress computation from tasks, and catch-up mode for returning after a break
+- [x] **Phase 47: Goal Model Foundation** - Deadlines on goals, progress computation from tasks, and catch-up mode for returning after a break (completed 2026-04-11)
 - [ ] **Phase 48: Simplified Project View** - Goal-first default view hiding GSD internals, with technical details available on demand
 - [ ] **Phase 49: Goal-Oriented Briefing** - Briefing pipeline rewritten around goals, deadlines, available time, and carryover from yesterday
 - [ ] **Phase 50: Conversational Briefing** - Briefing becomes a dialogue where AI discusses the day and learns user preferences
@@ -147,9 +147,9 @@ Element is a desktop task orchestration platform built with Tauri 2.x (Rust) + R
 **Plans**: 4 plans
 Plans:
 - [x] 47-00-PLAN.md — Wave 0: test stubs for progress, date-utils, DeadlineChip, CatchUpBanner, CatchUpDialog
-- [ ] 47-01-PLAN.md — Data foundation: migration, Rust models, Tauri commands, TS types, progress utility
-- [ ] 47-02-PLAN.md — Deadline + progress UI: DeadlineChip, GoalHeroCard, GoalsTree enhancements
-- [ ] 47-03-PLAN.md — Catch-up flow: banner, dialog, bulk skip/reschedule/keep actions
+- [x] 47-01-PLAN.md — Data foundation: migration, Rust models, Tauri commands, TS types, progress utility
+- [x] 47-02-PLAN.md — Deadline + progress UI: DeadlineChip, GoalHeroCard, GoalsTree enhancements
+- [x] 47-03-PLAN.md — Catch-up flow: banner, dialog, bulk skip/reschedule/keep actions
 
 ### Phase 48: Simplified Project View
 **Goal**: Users see their project through the lens of goals and tasks, not GSD implementation details
@@ -192,9 +192,9 @@ Plans:
   2. The AI adapts its recommendations based on user responses within the session (e.g., "I want to focus on X today" reshapes the plan)
 **Plans**: 3 plans
 Plans:
-- [ ] 50-01-PLAN.md — TBD
-- [ ] 50-02-PLAN.md — TBD
-- [ ] 50-03-PLAN.md — TBD
+- [ ] 50-01-PLAN.md — Store extensions (isCollapsed, pendingInput) + buildSystemPrompt BriefingJSON injection
+- [ ] 50-02-PLAN.md — New components: PinnedBriefingCard, BriefingChips, SuggestedPrompts, CollapsedBriefingSummary
+- [ ] 50-03-PLAN.md — HubCenterPanel layout refactor + HubChat wiring + visual checkpoint
 **UI hint**: yes
 
 ### Phase 51: Smart Scheduling & Execution Routing
@@ -266,10 +266,10 @@ Note: Phase 51 depends only on Phase 47 (not 49/50), so it could be parallelized
 | 44. MCP Plugin Tool Bridge | v1.8 | 0/1 | Complete | 2026-04-10 |
 | 45. Test Suite | v1.8 | 0/0 | Complete | 2026-04-10 |
 | 46. Bug Fixes | v1.8 | 0/1 | Complete | 2026-04-10 |
-| 47. Goal Model Foundation | v1.9 | 1/4 | In Progress|  |
+| 47. Goal Model Foundation | v1.9 | 4/4 | Complete   | 2026-04-11 |
 | 48. Simplified Project View | v1.9 | 0/2 | Not started | - |
 | 49. Goal-Oriented Briefing | v1.9 | 0/3 | Not started | - |
-| 50. Conversational Briefing | v1.9 | 0/0 | Not started | - |
+| 50. Conversational Briefing | v1.9 | 0/3 | Not started | - |
 | 51. Smart Scheduling & Execution Routing | v1.9 | 0/0 | Not started | - |
 
 ## Backlog
@@ -278,7 +278,7 @@ Note: Phase 51 depends only on Phase 47 (not 49/50), so it could be parallelized
 
 **Goal:** Fix platform-specific code that prevents Windows usage. Critical: `engine/shell.rs` hardcodes `sh -c` (needs `cmd /C` on Windows). Medium: `SettingsPage.tsx` shortcut only checks `metaKey` (needs `ctrlKey` fallback), `filesystem.rs` uses `/dev/null` (needs `NUL` on Windows). Low: several test files use Unix-specific paths/commands needing conditional compilation.
 **Requirements:** TBD
-**Plans:** 1/4 plans executed
+**Plans:** 4/4 plans complete
 
 Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
