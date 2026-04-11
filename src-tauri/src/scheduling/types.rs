@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+pub const DEFAULT_TASK_ESTIMATE_MINUTES: i32 = 30;
+
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum BlockType {
@@ -73,4 +75,32 @@ pub struct TaskWithPriority {
     pub priority: crate::models::task::TaskPriority,
     pub due_date: Option<chrono::NaiveDate>,
     pub estimated_minutes: Option<i32>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MeetingLoadSummary {
+    pub total_work_minutes: i32,
+    pub meeting_minutes: i32,
+    pub meeting_percentage: f64,
+    pub is_heavy: bool,
+    pub available_blocks: Vec<crate::scheduling::time_blocks::OpenBlock>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub enum CapacityStatus {
+    OnTrack,
+    Tight,
+    OverCapacity,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CapacityProjection {
+    pub days_remaining: i64,
+    pub hours_available: f64,
+    pub hours_needed: f64,
+    pub unestimated_task_count: usize,
+    pub status: CapacityStatus,
 }

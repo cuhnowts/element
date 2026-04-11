@@ -1,6 +1,9 @@
 use crate::models::task::TaskPriority;
-use crate::scheduling::time_blocks::OpenBlock;
-use crate::scheduling::types::{BlockType, ScheduleBlock, TaskWithPriority};
+use crate::scheduling::time_blocks::{find_open_blocks, OpenBlock};
+use crate::scheduling::types::{
+    BlockType, CalendarEvent, MeetingLoadSummary, ScheduleBlock, TaskWithPriority,
+    WorkHoursConfig, DEFAULT_TASK_ESTIMATE_MINUTES,
+};
 use chrono::NaiveDate;
 
 pub fn score_task(task: &TaskWithPriority, today: NaiveDate) -> f64 {
@@ -51,7 +54,7 @@ pub fn assign_tasks_to_blocks(
     let mut result: Vec<ScheduleBlock> = Vec::new();
 
     for (task, _score) in &scored {
-        let estimated = task.estimated_minutes.unwrap_or(30);
+        let estimated = task.estimated_minutes.unwrap_or(DEFAULT_TASK_ESTIMATE_MINUTES);
         let mut remaining = estimated;
         let mut is_first = true;
 
@@ -90,6 +93,59 @@ pub fn assign_tasks_to_blocks(
     }
 
     result
+}
+
+pub fn compute_meeting_load(
+    work_hours: &WorkHoursConfig,
+    events: &[CalendarEvent],
+) -> MeetingLoadSummary {
+    let work_start = chrono::NaiveTime::parse_from_str(&work_hours.start_time, "%H:%M")
+        .unwrap_or(chrono::NaiveTime::from_hms_opt(0, 0, 0).unwrap());
+    let work_end = chrono::NaiveTime::parse_from_str(&work_hours.end_time, "%H:%M")
+        .unwrap_or(chrono::NaiveTime::from_hms_opt(0, 0, 0).unwrap());
+    let total_work = (work_end - work_start).num_minutes() as i32;
+
+    if total_work <= 0 {
+        return MeetingLoadSummary {
+            total_work_minutes: 0,
+            meeting_minutes: 0,
+            meeting_percentage: 0.0,
+            is_heavy: false,
+            available_blocks: vec![],
+        };
+    }
+
+    let open_blocks = find_open_blocks(
+        work_hours,
+        events,
+        work_hours.buffer_minutes,
+        work_hours.min_block_minutes,
+    );
+    let available: i32 = open_blocks.iter().map(|b| b.duration_minutes).sum();
+    let meeting_minutes = total_work - available;
+    let pct = meeting_minutes as f64 / total_work as f64;
+
+    MeetingLoadSummary {
+        total_work_minutes: total_work,
+        meeting_minutes,
+        meeting_percentage: pct,
+        is_heavy: pct > 0.5,
+        available_blocks: open_blocks,
+    }
+}
+
+pub fn filter_tasks_for_available_blocks(
+    tasks: &[TaskWithPriority],
+    blocks: &[OpenBlock],
+) -> (Vec<TaskWithPriority>, usize) {
+    let max_block = blocks.iter().map(|b| b.duration_minutes).max().unwrap_or(0);
+    let fitting: Vec<TaskWithPriority> = tasks
+        .iter()
+        .filter(|t| t.estimated_minutes.unwrap_or(DEFAULT_TASK_ESTIMATE_MINUTES) <= max_block)
+        .cloned()
+        .collect();
+    let deferred_count = tasks.len() - fitting.len();
+    (fitting, deferred_count)
 }
 
 #[cfg(test)]
@@ -248,53 +304,117 @@ mod tests {
         assert_eq!(result[0].end_time, end.format("%H:%M").to_string());
     }
 
-    // SCHED-01: Meeting-aware scheduling (Wave 0 stubs)
+    // SCHED-01: Meeting-aware scheduling
+    fn default_work_hours() -> WorkHoursConfig {
+        WorkHoursConfig {
+            start_time: "09:00".to_string(),
+            end_time: "17:00".to_string(),
+            work_days: vec![
+                "mon".into(),
+                "tue".into(),
+                "wed".into(),
+                "thu".into(),
+                "fri".into(),
+            ],
+            buffer_minutes: 0,
+            min_block_minutes: 15,
+        }
+    }
+
+    fn make_event(id: &str, start: &str, end: &str) -> CalendarEvent {
+        CalendarEvent {
+            id: id.to_string(),
+            title: format!("Event {}", id),
+            start_time: start.to_string(),
+            end_time: end.to_string(),
+            account_color: None,
+        }
+    }
+
     #[test]
-    #[ignore]
     fn test_compute_meeting_load_no_events() {
-        // 0 events returns is_heavy=false, meeting_percentage=0.0
-        todo!()
+        let wh = default_work_hours();
+        let result = compute_meeting_load(&wh, &[]);
+        assert!(!result.is_heavy);
+        assert_eq!(result.meeting_percentage, 0.0);
+        assert_eq!(result.total_work_minutes, 480);
+        assert_eq!(result.meeting_minutes, 0);
     }
 
     #[test]
-    #[ignore]
     fn test_compute_meeting_load_heavy_day() {
-        // 5h meetings on 8h day returns is_heavy=true
-        todo!()
+        let wh = default_work_hours();
+        // 5 hours of meetings on an 8-hour day
+        let events = vec![
+            make_event("1", "09:00", "11:30"),
+            make_event("2", "13:00", "15:30"),
+        ];
+        let result = compute_meeting_load(&wh, &events);
+        assert!(result.is_heavy);
+        assert!(result.meeting_percentage > 0.5);
     }
 
     #[test]
-    #[ignore]
     fn test_compute_meeting_load_light_day() {
-        // 3h meetings on 8h day returns is_heavy=false
-        todo!()
+        let wh = default_work_hours();
+        // 3 hours of meetings on an 8-hour day
+        let events = vec![
+            make_event("1", "10:00", "11:30"),
+            make_event("2", "14:00", "15:30"),
+        ];
+        let result = compute_meeting_load(&wh, &events);
+        assert!(!result.is_heavy);
+        assert!(result.meeting_percentage < 0.5);
     }
 
     #[test]
-    #[ignore]
     fn test_compute_meeting_load_zero_work_minutes() {
-        // bad config with 0 total_work_minutes returns is_heavy=false, no panic
-        todo!()
+        let wh = WorkHoursConfig {
+            start_time: "09:00".to_string(),
+            end_time: "09:00".to_string(), // 0 work minutes
+            work_days: vec!["mon".into()],
+            buffer_minutes: 0,
+            min_block_minutes: 15,
+        };
+        let result = compute_meeting_load(&wh, &[]);
+        assert!(!result.is_heavy);
+        assert_eq!(result.total_work_minutes, 0);
+        assert_eq!(result.meeting_percentage, 0.0);
     }
 
     #[test]
-    #[ignore]
     fn test_filter_tasks_mixed_sizes() {
-        // blocks=[30,60], tasks=[15,45,90] returns ([15,45], 1 deferred)
-        todo!()
+        let blocks = vec![make_block(9, 0, 9, 30), make_block(10, 0, 11, 0)];
+        let tasks = vec![
+            make_task("1", "Small", TaskPriority::Medium, None, Some(15)),
+            make_task("2", "Medium", TaskPriority::Medium, None, Some(45)),
+            make_task("3", "Large", TaskPriority::Medium, None, Some(90)),
+        ];
+        let (fitting, deferred) = filter_tasks_for_available_blocks(&tasks, &blocks);
+        assert_eq!(fitting.len(), 2);
+        assert_eq!(deferred, 1);
+        assert!(fitting.iter().any(|t| t.id == "1"));
+        assert!(fitting.iter().any(|t| t.id == "2"));
     }
 
     #[test]
-    #[ignore]
     fn test_filter_tasks_no_estimate_default() {
-        // tasks with no estimate default to 30min
-        todo!()
+        // Default is 30min, should fit in a 30min block
+        let blocks = vec![make_block(9, 0, 9, 30)];
+        let tasks = vec![make_task("1", "No Est", TaskPriority::Medium, None, None)];
+        let (fitting, deferred) = filter_tasks_for_available_blocks(&tasks, &blocks);
+        assert_eq!(fitting.len(), 1);
+        assert_eq!(deferred, 0);
     }
 
     #[test]
-    #[ignore]
     fn test_filter_tasks_empty_blocks() {
-        // empty blocks returns ([], N deferred)
-        todo!()
+        let tasks = vec![
+            make_task("1", "T1", TaskPriority::Medium, None, Some(30)),
+            make_task("2", "T2", TaskPriority::Medium, None, Some(60)),
+        ];
+        let (fitting, deferred) = filter_tasks_for_available_blocks(&tasks, &[]);
+        assert!(fitting.is_empty());
+        assert_eq!(deferred, 2);
     }
 }

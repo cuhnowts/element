@@ -1,7 +1,7 @@
 use crate::scheduling::types::{CalendarEvent, WorkHoursConfig};
 use chrono::NaiveTime;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct OpenBlock {
     pub start: NaiveTime,
     pub end: NaiveTime,
