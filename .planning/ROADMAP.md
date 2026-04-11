@@ -146,7 +146,7 @@ Element is a desktop task orchestration platform built with Tauri 2.x (Rust) + R
   3. User returning after days away can trigger "catch up" to bulk-skip or reschedule all overdue/stale tasks and start fresh from today
 **Plans**: 4 plans
 Plans:
-- [ ] 47-00-PLAN.md — Wave 0: test stubs for progress, date-utils, DeadlineChip, CatchUpBanner, CatchUpDialog
+- [x] 47-00-PLAN.md — Wave 0: test stubs for progress, date-utils, DeadlineChip, CatchUpBanner, CatchUpDialog
 - [ ] 47-01-PLAN.md — Data foundation: migration, Rust models, Tauri commands, TS types, progress utility
 - [ ] 47-02-PLAN.md — Deadline + progress UI: DeadlineChip, GoalHeroCard, GoalsTree enhancements
 - [ ] 47-03-PLAN.md — Catch-up flow: banner, dialog, bulk skip/reschedule/keep actions
@@ -266,7 +266,7 @@ Note: Phase 51 depends only on Phase 47 (not 49/50), so it could be parallelized
 | 44. MCP Plugin Tool Bridge | v1.8 | 0/1 | Complete | 2026-04-10 |
 | 45. Test Suite | v1.8 | 0/0 | Complete | 2026-04-10 |
 | 46. Bug Fixes | v1.8 | 0/1 | Complete | 2026-04-10 |
-| 47. Goal Model Foundation | v1.9 | 0/4 | Not started | - |
+| 47. Goal Model Foundation | v1.9 | 1/4 | In Progress|  |
 | 48. Simplified Project View | v1.9 | 0/2 | Not started | - |
 | 49. Goal-Oriented Briefing | v1.9 | 0/0 | Not started | - |
 | 50. Conversational Briefing | v1.9 | 0/0 | Not started | - |
@@ -278,7 +278,7 @@ Note: Phase 51 depends only on Phase 47 (not 49/50), so it could be parallelized
 
 **Goal:** Fix platform-specific code that prevents Windows usage. Critical: `engine/shell.rs` hardcodes `sh -c` (needs `cmd /C` on Windows). Medium: `SettingsPage.tsx` shortcut only checks `metaKey` (needs `ctrlKey` fallback), `filesystem.rs` uses `/dev/null` (needs `NUL` on Windows). Low: several test files use Unix-specific paths/commands needing conditional compilation.
 **Requirements:** TBD
-**Plans:** 1/1 plans complete
+**Plans:** 1/4 plans executed
 
 Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)

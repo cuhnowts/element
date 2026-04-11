@@ -9,9 +9,9 @@ Requirements for milestone v1.9 "Don't Lose the Plot." Each maps to roadmap phas
 
 ### Goal Model
 
-- [ ] **GOAL-01**: User can set a deadline on their project goal
-- [ ] **GOAL-02**: User sees a progress bar (% complete) on every project, computed from active-phase tasks
-- [ ] **GOAL-03**: User can "catch up" after a break — bulk-skip or reschedule overdue/stale work to start fresh from today
+- [x] **GOAL-01**: User can set a deadline on their project goal
+- [x] **GOAL-02**: User sees a progress bar (% complete) on every project, computed from active-phase tasks
+- [x] **GOAL-03**: User can "catch up" after a break — bulk-skip or reschedule overdue/stale work to start fresh from today
 
 ### Project View
 
@@ -67,9 +67,9 @@ Requirements for milestone v1.9 "Don't Lose the Plot." Each maps to roadmap phas
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| GOAL-01 | Phase 47 | Pending |
-| GOAL-02 | Phase 47 | Pending |
-| GOAL-03 | Phase 47 | Pending |
+| GOAL-01 | Phase 47 | Complete |
+| GOAL-02 | Phase 47 | Complete |
+| GOAL-03 | Phase 47 | Complete |
 | VIEW-01 | Phase 48 | Pending |
 | VIEW-02 | Phase 48 | Pending |
 | BRIEF-01 | Phase 49 | Pending |
