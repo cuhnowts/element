@@ -1,8 +1,9 @@
 import { useDraggable } from "@dnd-kit/core";
-import { ArrowRightLeft, Ban, CheckCircle2, Circle, Clock, GripVertical } from "lucide-react";
+import { ArrowRightLeft, GripVertical } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import type { Phase, Task, TaskStatus } from "@/lib/types";
+import { StatusIcon } from "./StatusIcon";
 
 interface TaskRowProps {
   task: Task;
@@ -10,19 +11,6 @@ interface TaskRowProps {
   onSelectTask: (taskId: string) => void;
   onToggleTaskStatus: (taskId: string, currentStatus: TaskStatus) => void;
   onSetTaskPhase: (taskId: string, phaseId: string | null) => void;
-}
-
-function StatusIcon({ status }: { status: TaskStatus }) {
-  switch (status) {
-    case "complete":
-      return <CheckCircle2 className="size-3.5 text-primary" />;
-    case "in-progress":
-      return <Clock className="size-3.5 text-muted-foreground" />;
-    case "blocked":
-      return <Ban className="size-3.5 text-destructive" />;
-    default:
-      return <Circle className="size-3.5 text-muted-foreground" />;
-  }
 }
 
 export function TaskRow({
