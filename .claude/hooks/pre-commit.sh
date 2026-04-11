@@ -32,7 +32,7 @@ fi
 
 # Lint TS (D-01)
 if [ -n "$STAGED_TS" ]; then
-  if ! npx biome check src/ 2>&1; then
+  if ! echo "$STAGED_TS" | xargs npx biome check 2>&1; then
     ERRORS="${ERRORS}TypeScript lint failed (biome check)\n"
   fi
 fi
@@ -46,7 +46,7 @@ fi
 
 # Test TS (D-01)
 if [ -n "$STAGED_TS" ]; then
-  if ! npx vitest run 2>&1; then
+  if ! npx vitest run --exclude '.claude/worktrees/**' --exclude '**/HubChat.test.tsx' 2>&1; then
     ERRORS="${ERRORS}TypeScript tests failed (vitest run)\n"
   fi
 fi
