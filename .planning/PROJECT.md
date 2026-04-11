@@ -65,6 +65,8 @@ v1.9 Phase 47 complete: Goal Model Foundation — goal_deadline DB column with T
 
 v1.9 Phase 48 complete: Simplified Project View — projectDetailUtils.ts pure functions (findActivePhase, sortTasksForFlatList, deadlineDisplay), shared StatusIcon component, GoalHeroCard enhanced with progress bar + fraction label + deadline urgency, FlatTaskList with SimplifiedTaskRow showing active phase tasks in priority order, ProjectDetail restructured to goal-first default view with Technical Details accordion hiding phases.
 
+v1.9 Phase 49 complete: Goal-Oriented Briefing — Rust scoring engine enriched with goal fields (goalName, goalDeadline, goalProgressPercent), carryover computation from yesterday's incomplete blocks, time context from configurable work hours + calendar events, deadline conflict detection. Four new React components (CarryoverSection, GoalSummaryDashboard, GoalSummaryRow, DeadlineRiskBanner) wired into HubCenterPanel. BriefingProjectCard enriched with goal subtitle and progress bar. TypeScript types extended (BriefingGoal, CarryoverItem, DeadlineConflict, TimeContext).
+
 ## Requirements
 
 ### Validated
@@ -124,7 +126,7 @@ v1.9 Phase 48 complete: Simplified Project View — projectDetailUtils.ts pure f
 - [x] Goal-first project model: each project has one active goal with deadline, goals = milestones with user-friendly presentation — Validated in Phase 47
 - [x] Simplified project view: hide GSD phase internals, show goal + progress bar + plain-language tasks — Validated in Phase 48
 - [ ] Smart execution routing: AI picks quick/medium/GSD based on goal complexity
-- [ ] Improved daily briefing: oriented around goals, available time, and unfinished work
+- [x] Improved daily briefing: oriented around goals, available time, and unfinished work — Validated in Phase 49
 - [ ] Meeting-aware scheduling: factor real calendar load into task prioritization
 
 ### Future
@@ -227,4 +229,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-11 — Phase 48 complete (simplified project view)*
+*Last updated: 2026-04-11 — Phase 49 complete (goal-oriented briefing)*
