@@ -5,6 +5,7 @@ status: draft
 shadcn_initialized: true
 preset: base-nova
 created: 2026-04-10
+revised: 2026-04-10
 ---
 
 # Phase 48 — UI Design Contract
@@ -25,13 +26,19 @@ created: 2026-04-10
 
 ---
 
+## Visual Hierarchy
+
+Primary visual anchor: **GoalHeroCard**. This is the focal point of the Simplified Project View. The executor must concentrate visual weight here -- it is the first content element the user sees and contains the goal text, progress bar, and deadline. All other elements (flat task list, accordions) are secondary and should not compete for visual dominance.
+
+---
+
 ## Spacing Scale
 
 Declared values (must be multiples of 4):
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| xs | 4px | Icon gaps, priority dot margin |
+| xs | 4px | Icon gaps, priority dot margin, compact task row vertical padding |
 | sm | 8px | Task row inline padding, compact gaps |
 | md | 16px | Card padding, section gaps |
 | lg | 24px | Section spacing (between goal hero, task list, accordion) |
@@ -48,9 +55,13 @@ Exceptions: none
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
 | Body | 14px | 400 (regular) | 1.5 |
-| Label | 12px | 600 (semibold) | 1.5 |
+| Label | 14px | 600 (semibold) | 1.5 |
 | Heading | 24px | 600 (semibold) | 1.2 |
 | Subheading | 16px | 400 (regular) | 1.5 |
+
+Declared sizes: 14px, 16px, 24px (3 sizes). Declared weights: 400, 600 (2 weights).
+
+Label and Body share the same size (14px) and are distinguished by weight alone (semibold vs regular). This avoids a 2px size gap that provides no meaningful differentiation at small sizes.
 
 Source: Existing app.css body font-size 14px + ProjectDetail heading at text-2xl font-semibold.
 
@@ -96,7 +107,7 @@ Source: Derived from existing sidebar TaskRow badge color scheme, converted from
 
 | Component | Changes |
 |-----------|---------|
-| `GoalHeroCard` | Add progress bar (thin, reuse PhaseRow pattern: `h-1 bg-secondary` track + `bg-primary` fill). Add deadline display with urgency coloring. Add fraction label "4/12 tasks" below progress bar. |
+| `GoalHeroCard` | Add progress bar (thin, reuse PhaseRow pattern: `h-1 bg-secondary` track + `bg-primary` fill). Add deadline display with urgency coloring. Add fraction label "4/12 tasks" below progress bar. This is the primary visual anchor -- ensure visual weight is concentrated here. |
 | `ProjectDetail` | Replace "Phases" section with flat task list as default view. Move entire phase DnD tree into "Technical Details" accordion. Keep "Details" accordion below. |
 
 ### New Components
@@ -125,7 +136,7 @@ Source: Derived from existing sidebar TaskRow badge color scheme, converted from
 
 ```
 1. Project Name Input + Tier Badge + Progress Fraction   [existing, unchanged]
-2. GoalHeroCard                                           [enhanced]
+2. GoalHeroCard  *** PRIMARY VISUAL ANCHOR ***            [enhanced]
    - Target icon + goal text + edit button                [existing]
    - Progress bar (h-1, full width of card content)       [NEW]
    - "4/12 tasks" label + "3 days left" deadline          [NEW]
@@ -148,16 +159,21 @@ Card (p-4)
   Row 1: [Target icon] [Goal text / input] [Edit button]     <- existing
   Row 2: [Progress bar, full width, h-1]                      <- new
   Row 3: [fraction label "4/12 tasks"]  [deadline "3 days left"]  <- new
-          left-aligned, text-xs           right-aligned, urgency color
+          left-aligned, text-sm          right-aligned, urgency color
+          font-semibold                  font-regular
 ```
+
+Note: Row 3 labels use the Label role (14px semibold) for the fraction and Body role (14px regular) for the deadline text.
 
 ### SimplifiedTaskRow Layout
 
 ```
-Row (py-1.5 px-2, hover:bg-card, rounded-md)
+Row (py-1 px-2, hover:bg-card, rounded-md)
   [Status icon (size-3.5)] [Title (flex-1, truncate)] [Priority dot (size-2, rounded-full)]
 ```
 
+- `py-1` = 4px vertical padding (xs token), keeps rows compact for a consumer-app feel
+- `px-2` = 8px horizontal padding (sm token)
 - Status icon click: toggles complete/pending (same as existing TaskRow)
 - Title click: opens TaskDetail panel via `selectTask()`
 - Completed state: title gets `line-through text-muted-foreground`
