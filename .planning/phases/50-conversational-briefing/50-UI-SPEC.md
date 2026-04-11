@@ -48,9 +48,11 @@ Exceptions: Collapsed briefing card height is 48px (2xl) to provide a predictabl
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
 | Body | 14px | 400 (regular) | 1.5 |
-| Label | 12px | 500 (medium) | 1.5 |
+| Label | 12px | 400 (regular) | 1.5 |
 | Heading | 24px (text-2xl) | 600 (semibold) | 1.2 |
 | Collapsed summary | 14px | 400 (regular) | 1.5 |
+
+Weights used: 400 (regular) for body, label, and collapsed summary; 600 (semibold) for headings. Two weights total. Label at 12px (text-xs) is visually distinct from 14px body through size alone -- no additional weight needed.
 
 Source: Body 14px and heading text-2xl/font-semibold established in `app.css` and `BriefingGreeting.tsx`. Label 12px (text-xs) established in `HubChat.tsx` for secondary copy. This phase introduces no new type sizes.
 
