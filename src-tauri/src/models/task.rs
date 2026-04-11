@@ -11,6 +11,7 @@ pub enum TaskStatus {
     InProgress,
     Complete,
     Blocked,
+    Skipped,
 }
 
 impl fmt::Display for TaskStatus {
@@ -20,6 +21,7 @@ impl fmt::Display for TaskStatus {
             TaskStatus::InProgress => write!(f, "in-progress"),
             TaskStatus::Complete => write!(f, "complete"),
             TaskStatus::Blocked => write!(f, "blocked"),
+            TaskStatus::Skipped => write!(f, "skipped"),
         }
     }
 }
@@ -31,6 +33,7 @@ impl TaskStatus {
             "in-progress" => Ok(TaskStatus::InProgress),
             "complete" => Ok(TaskStatus::Complete),
             "blocked" => Ok(TaskStatus::Blocked),
+            "skipped" => Ok(TaskStatus::Skipped),
             _ => Err(format!("Invalid task status: {}", s)),
         }
     }
@@ -340,6 +343,29 @@ impl Database {
         let mut stmt = self.conn().prepare(&query)?;
         let tasks = stmt.query_map([], row_to_task)?;
         tasks.collect()
+    }
+
+    pub fn list_overdue_stale_tasks(&self) -> Result<Vec<(Task, String)>, rusqlite::Error> {
+        let sql = format!(
+            "SELECT {}, p.name FROM tasks t
+             JOIN projects p ON t.project_id = p.id
+             LEFT JOIN phases ph ON t.phase_id = ph.id
+             WHERE t.status NOT IN ('complete', 'skipped')
+             AND (ph.sort_order IS NULL OR ph.sort_order < 999)
+             AND (
+               (t.due_date IS NOT NULL AND t.due_date < date('now'))
+               OR t.updated_at < datetime('now', '-7 days')
+             )
+             ORDER BY p.name, t.due_date",
+            "t.id, t.project_id, t.theme_id, t.title, t.description, t.context, t.status, t.priority, t.external_path, t.due_date, t.scheduled_date, t.scheduled_time, t.duration_minutes, t.recurrence_rule, t.estimated_minutes, t.phase_id, t.source, t.created_at, t.updated_at"
+        );
+        let mut stmt = self.conn().prepare(&sql)?;
+        let results = stmt.query_map([], |row| {
+            let task = row_to_task(row)?;
+            let project_name: String = row.get(19)?;
+            Ok((task, project_name))
+        })?;
+        results.collect()
     }
 
     pub fn list_tasks_by_theme(&self, theme_id: &str) -> Result<Vec<Task>, rusqlite::Error> {

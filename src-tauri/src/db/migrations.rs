@@ -73,5 +73,10 @@ pub fn run_migrations(conn: &Connection) -> Result<(), rusqlite::Error> {
         conn.pragma_update(None, "user_version", 14)?;
     }
 
+    if version < 15 {
+        conn.execute_batch(include_str!("sql/015_goal_deadline_skipped.sql"))?;
+        conn.pragma_update(None, "user_version", 15)?;
+    }
+
     Ok(())
 }
