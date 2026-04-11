@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ActionDefinition } from "@/lib/actionRegistry";
 import type { PluginToolDefinition } from "@/lib/pluginToolRegistry";
+import type { BriefingJSON } from "@/types/briefing";
 import { buildSystemPrompt, formatToolsSection } from "../buildSystemPrompt";
 
 const MOCK_BUILTIN: ActionDefinition[] = [
@@ -110,5 +111,65 @@ describe("buildSystemPrompt", () => {
     const result = buildSystemPrompt("", MOCK_BUILTIN, []);
     expect(result).toContain("## Behavior Rules");
     expect(result).toContain("You are Element");
+  });
+
+  describe("briefingData injection", () => {
+    const mockBriefing: BriefingJSON = {
+      summary: "2 projects need attention today",
+      projects: [
+        {
+          name: "Element",
+          projectId: "p1",
+          tags: ["overdue"],
+          blockers: ["CI failing"],
+          deadlines: ["April 15"],
+          wins: [],
+        },
+        {
+          name: "SideProject",
+          projectId: "p2",
+          tags: ["on-track"],
+          blockers: [],
+          deadlines: [],
+          wins: ["Feature shipped"],
+        },
+      ],
+    };
+
+    it("returns prompt without 'Today\\'s Briefing Context' when briefingData is undefined", () => {
+      const result = buildSystemPrompt("", MOCK_BUILTIN, []);
+      expect(result).not.toContain("Today's Briefing Context");
+    });
+
+    it("returns prompt without 'Today\\'s Briefing Context' when briefingData is null", () => {
+      const result = buildSystemPrompt("", MOCK_BUILTIN, [], null);
+      expect(result).not.toContain("Today's Briefing Context");
+    });
+
+    it("includes 'Today\\'s Briefing Context' section with valid BriefingJSON", () => {
+      const result = buildSystemPrompt("", MOCK_BUILTIN, [], mockBriefing);
+      expect(result).toContain("Today's Briefing Context");
+    });
+
+    it("includes project names from the briefing data", () => {
+      const result = buildSystemPrompt("", MOCK_BUILTIN, [], mockBriefing);
+      expect(result).toContain("Element");
+      expect(result).toContain("SideProject");
+    });
+
+    it("includes the summary text", () => {
+      const result = buildSystemPrompt("", MOCK_BUILTIN, [], mockBriefing);
+      expect(result).toContain("2 projects need attention today");
+    });
+
+    it("includes tone instruction about executive assistant", () => {
+      const result = buildSystemPrompt("", MOCK_BUILTIN, [], mockBriefing);
+      expect(result).toContain("executive assistant");
+    });
+
+    it("includes overdue tag for project with overdue tag", () => {
+      const result = buildSystemPrompt("", MOCK_BUILTIN, [], mockBriefing);
+      expect(result).toContain("overdue");
+    });
   });
 });
