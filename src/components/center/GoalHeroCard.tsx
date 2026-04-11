@@ -1,30 +1,45 @@
 import { Pencil, Target } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { DeadlineChip } from "@/components/shared/DeadlineChip";
+import { ProgressBar } from "@/components/shared/ProgressBar";
+import { computeActivePhaseProgress } from "@/lib/progress";
 import { api } from "@/lib/tauri";
+import type { Phase, Task } from "@/lib/types";
 import { useStore } from "@/stores";
 
 interface GoalHeroCardProps {
   projectId: string;
   goal: string;
+  goalDeadline: string | null;
+  phases: Phase[];
+  tasks: Task[];
 }
 
-export function GoalHeroCard({ projectId, goal }: GoalHeroCardProps) {
+export function GoalHeroCard({
+  projectId,
+  goal,
+  goalDeadline,
+  phases,
+  tasks,
+}: GoalHeroCardProps) {
   const [localGoal, setLocalGoal] = useState(goal);
   const [isEditing, setIsEditing] = useState(false);
   const goalTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const deadlineTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Sync localGoal from prop when projectId changes
   useEffect(() => {
     setLocalGoal(goal);
   }, [goal]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Cleanup timer on unmount
+  // Cleanup timers on unmount
   useEffect(() => {
     return () => {
       if (goalTimer.current) clearTimeout(goalTimer.current);
+      if (deadlineTimer.current) clearTimeout(deadlineTimer.current);
     };
   }, []);
 
@@ -32,6 +47,14 @@ export function GoalHeroCard({ projectId, goal }: GoalHeroCardProps) {
     if (goalTimer.current) clearTimeout(goalTimer.current);
     goalTimer.current = setTimeout(async () => {
       await api.updateProjectGoal(projectId, value);
+      await useStore.getState().loadProjects();
+    }, 800);
+  };
+
+  const handleDeadlineChange = (date: string | null) => {
+    if (deadlineTimer.current) clearTimeout(deadlineTimer.current);
+    deadlineTimer.current = setTimeout(async () => {
+      await api.updateProjectGoalDeadline(projectId, date);
       await useStore.getState().loadProjects();
     }, 800);
   };
@@ -53,6 +76,11 @@ export function GoalHeroCard({ projectId, goal }: GoalHeroCardProps) {
   const enterEditMode = () => {
     setIsEditing(true);
   };
+
+  const { percent } = useMemo(
+    () => computeActivePhaseProgress(phases, tasks),
+    [phases, tasks],
+  );
 
   const isEmpty = !localGoal;
 
@@ -84,6 +112,11 @@ export function GoalHeroCard({ projectId, goal }: GoalHeroCardProps) {
           <span className="flex-1 text-base text-foreground">{localGoal}</span>
         )}
 
+        <DeadlineChip
+          deadline={goalDeadline}
+          onDeadlineChange={handleDeadlineChange}
+        />
+
         {!isEditing && (
           <Button
             variant="ghost"
@@ -95,6 +128,9 @@ export function GoalHeroCard({ projectId, goal }: GoalHeroCardProps) {
             <Pencil size={14} />
           </Button>
         )}
+      </div>
+      <div className="mt-2">
+        <ProgressBar value={percent} />
       </div>
     </Card>
   );

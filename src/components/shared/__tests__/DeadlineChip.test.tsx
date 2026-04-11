@@ -11,18 +11,13 @@ vi.mock("@/lib/date-utils", () => ({
   }),
 }));
 
-// Mock Radix popover to simplify testing
+// Mock Base UI popover to simplify testing
 vi.mock("@/components/ui/popover", () => ({
-  Popover: ({ children, open }: { children: React.ReactNode; open: boolean }) => (
-    <div data-testid="popover" data-open={open}>
-      {children}
-    </div>
+  Popover: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="popover">{children}</div>
   ),
-  PopoverTrigger: ({
-    children,
-    asChild,
-  }: { children: React.ReactNode; asChild?: boolean }) => (
-    <div data-testid="popover-trigger">{children}</div>
+  PopoverTrigger: (props: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
+    <button type="button" {...props} />
   ),
   PopoverContent: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="popover-content">{children}</div>

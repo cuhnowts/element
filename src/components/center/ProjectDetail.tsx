@@ -416,7 +416,13 @@ export function ProjectDetail() {
       </div>
 
       {/* 2. Goal Hero Card (D-03, D-04, PROJ-01, PROJ-02) */}
-      <GoalHeroCard projectId={project.id} goal={project.goal} />
+      <GoalHeroCard
+        projectId={project.id}
+        goal={project.goal}
+        goalDeadline={project.goalDeadline}
+        phases={phases}
+        tasks={tasks}
+      />
 
       {/* 3. Workspace Button Row (D-05, D-06, PROJ-03) */}
       <WorkspaceButton
