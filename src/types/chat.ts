@@ -21,6 +21,9 @@ export interface HubChatState {
   error: string | null;
   lastUserMessage: string | null;
 
+  pendingInput: string;
+  setPendingInput: (text: string) => void;
+
   // Actions
   addUserMessage: (content: string) => void;
   startStreaming: () => void;

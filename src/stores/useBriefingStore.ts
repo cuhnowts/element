@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { invoke } from "@tauri-apps/api/core";
 import type {
   BriefingGoal,
   BriefingJSON,
@@ -22,6 +23,10 @@ interface BriefingState {
   contextSummary: string | null; // greeting summary from scoring engine
   lastRefreshedAt: number | null;
 
+  isCollapsed: boolean;
+  toggleCollapse: () => void;
+  refreshBriefingData: () => Promise<void>;
+
   requestBriefing: () => void;
   setBriefingData: (data: BriefingJSON) => void; // replaces appendChunk
   completeBriefing: () => void;
@@ -35,6 +40,20 @@ export const useBriefingStore = create<BriefingState>()((set, get) => ({
   briefingError: null,
   contextSummary: null,
   lastRefreshedAt: null,
+  isCollapsed: false,
+
+  toggleCollapse: () => set((s) => ({ isCollapsed: !s.isCollapsed })),
+
+  refreshBriefingData: async () => {
+    // Lightweight re-query from backend, NOT a full LLM re-briefing call (D-08)
+    try {
+      const raw = await invoke<string>("get_cached_briefing");
+      const data: BriefingJSON = JSON.parse(raw);
+      set({ briefingData: data });
+    } catch {
+      // Non-critical -- briefing may be slightly stale after mutation
+    }
+  },
 
   requestBriefing: () => {
     // Guard against concurrent requests (per Research Pitfall 3)

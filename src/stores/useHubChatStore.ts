@@ -9,6 +9,9 @@ export const useHubChatStore = create<HubChatState>()((set, get) => ({
   streamingContent: "",
   error: null,
   lastUserMessage: null,
+  pendingInput: "",
+
+  setPendingInput: (text: string) => set({ pendingInput: text }),
 
   addUserMessage: (content: string) => {
     const msg: ChatMessage = {
@@ -85,5 +88,6 @@ export const useHubChatStore = create<HubChatState>()((set, get) => ({
       streamingContent: "",
       error: null,
       lastUserMessage: null,
+      pendingInput: "",
     }),
 }));
