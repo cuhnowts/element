@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import type { BriefingProject, BriefingTag } from "@/types/briefing";
 import { BriefingCardSection } from "./BriefingCardSection";
+import { BriefingChips } from "./BriefingChips";
 
 const TAG_VARIANTS: Record<
   BriefingTag,
@@ -19,9 +20,10 @@ const TAG_VARIANTS: Record<
 interface BriefingProjectCardProps {
   project: BriefingProject;
   onNavigate: (projectId: string) => void;
+  isExpanded?: boolean;
 }
 
-export function BriefingProjectCard({ project, onNavigate }: BriefingProjectCardProps) {
+export function BriefingProjectCard({ project, onNavigate, isExpanded }: BriefingProjectCardProps) {
   return (
     <Card className="hover:bg-muted/50 transition-colors" aria-label={`${project.name} briefing`}>
       <CardHeader
@@ -76,6 +78,11 @@ export function BriefingProjectCard({ project, onNavigate }: BriefingProjectCard
           <BriefingCardSection title="Wins" icon={Trophy} items={project.wins} />
         )}
       </CardContent>
+      {isExpanded !== false && (
+        <div className="px-6 pb-4">
+          <BriefingChips project={project} />
+        </div>
+      )}
     </Card>
   );
 }
