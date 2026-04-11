@@ -1,7 +1,8 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use chrono::Timelike;
+use chrono::{NaiveDate, Timelike};
+use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::ai::gateway::AiGateway;
@@ -9,6 +10,40 @@ use crate::ai::types::CompletionRequest;
 use crate::db::connection::Database;
 use crate::models::manifest::{build_manifest_string, ManifestState};
 use crate::models::scoring::{compute_scores, ScoringResult};
+use crate::scheduling::time_blocks::find_open_blocks;
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct CarryoverItem {
+    task_title: String,
+    goal_name: String,
+    task_id: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct BriefingGoal {
+    goal_name: String,
+    project_name: String,
+    progress_percent: f64,
+    days_remaining: Option<i64>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct DeadlineConflict {
+    goal_name: String,
+    hours_needed: f64,
+    hours_available: f64,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct TimeContext {
+    meeting_count: i32,
+    available_hours: f64,
+    workday_hours: f64,
+}
 
 /// Build (or rebuild) the context manifest and cache it.
 /// Returns the manifest markdown string.
@@ -30,6 +65,126 @@ pub async fn build_context_manifest(
     Ok(manifest)
 }
 
+/// Compute carryover items from yesterday's incomplete scheduled work blocks.
+fn compute_carryover(db: &Database, yesterday: &str) -> Vec<CarryoverItem> {
+    let conn = db.conn();
+    let mut stmt = match conn.prepare(
+        "SELECT t.title, COALESCE(p.goal, p.name), t.id
+         FROM scheduled_blocks sb
+         JOIN tasks t ON sb.task_id = t.id
+         JOIN projects p ON t.project_id = p.id
+         WHERE sb.schedule_date = ?1
+         AND sb.block_type = 'work'
+         AND sb.task_id IS NOT NULL
+         AND t.status NOT IN ('complete', 'skipped')
+         GROUP BY t.id
+         ORDER BY p.name, t.title"
+    ) {
+        Ok(s) => s,
+        Err(_) => return Vec::new(),
+    };
+    let rows = stmt.query_map(rusqlite::params![yesterday], |row| {
+        Ok(CarryoverItem {
+            task_title: row.get(0)?,
+            goal_name: row.get(1)?,
+            task_id: row.get(2)?,
+        })
+    });
+    match rows {
+        Ok(r) => r.filter_map(|r| r.ok()).collect(),
+        Err(_) => Vec::new(),
+    }
+}
+
+/// Compute time context from work hours config and today's calendar events.
+fn compute_time_context(db: &Database, today: NaiveDate) -> TimeContext {
+    let work_hours = crate::heartbeat::read_work_hours_config(db)
+        .unwrap_or_else(|_| crate::scheduling::types::WorkHoursConfig {
+            start_time: "09:00".to_string(),
+            end_time: "17:00".to_string(),
+            work_days: vec!["mon".into(), "tue".into(), "wed".into(), "thu".into(), "fri".into()],
+            buffer_minutes: 10,
+            min_block_minutes: 30,
+        });
+
+    let events_map = crate::heartbeat::get_calendar_events_for_range(db, today, today)
+        .unwrap_or_default();
+    let day_events = events_map.get(&today).cloned().unwrap_or_default();
+
+    let open_blocks = find_open_blocks(
+        &work_hours,
+        &day_events,
+        work_hours.buffer_minutes,
+        work_hours.min_block_minutes,
+    );
+    let available_minutes: i32 = open_blocks.iter().map(|b| b.duration_minutes).sum();
+    let meeting_count = day_events.len() as i32;
+
+    let start_parts: Vec<i32> = work_hours.start_time.split(':').filter_map(|s| s.parse().ok()).collect();
+    let end_parts: Vec<i32> = work_hours.end_time.split(':').filter_map(|s| s.parse().ok()).collect();
+    let workday_minutes = if start_parts.len() == 2 && end_parts.len() == 2 {
+        (end_parts[0] * 60 + end_parts[1]) - (start_parts[0] * 60 + start_parts[1])
+    } else {
+        480
+    };
+
+    TimeContext {
+        meeting_count,
+        available_hours: (available_minutes as f64 / 60.0 * 10.0).round() / 10.0,
+        workday_hours: workday_minutes as f64 / 60.0,
+    }
+}
+
+/// Build goals list from scoring result with days remaining computation.
+fn build_briefing_goals(scoring: &ScoringResult, today: NaiveDate) -> Vec<BriefingGoal> {
+    scoring.projects.iter()
+        .filter(|p| p.goal_name.is_some())
+        .map(|p| {
+            let days_remaining = p.goal_deadline.as_ref().and_then(|d| {
+                NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()
+                    .map(|due| (due - today).num_days())
+            });
+            BriefingGoal {
+                goal_name: p.goal_name.clone().unwrap_or_default(),
+                project_name: p.name.clone(),
+                progress_percent: p.goal_progress_percent.unwrap_or(0.0),
+                days_remaining,
+            }
+        })
+        .collect()
+}
+
+/// Detect deadline conflicts: goals with deadline within 3 days where available < needed.
+fn compute_conflicts(db: &Database, goals: &[BriefingGoal], available_minutes: f64) -> Vec<DeadlineConflict> {
+    let conn = db.conn();
+    goals.iter()
+        .filter(|g| g.days_remaining.map(|d| d >= 0 && d <= 3).unwrap_or(false))
+        .filter_map(|g| {
+            let remaining_minutes: i64 = conn.query_row(
+                "SELECT COALESCE(SUM(t.estimated_minutes), 0)
+                 FROM tasks t
+                 JOIN projects p ON t.project_id = p.id
+                 WHERE (p.goal = ?1 OR p.name = ?2)
+                 AND t.status NOT IN ('complete', 'skipped')
+                 AND t.estimated_minutes IS NOT NULL",
+                rusqlite::params![g.goal_name, g.project_name],
+                |row| row.get(0),
+            ).unwrap_or(0);
+            let hours_needed = remaining_minutes as f64 / 60.0;
+            let hours_available = available_minutes / 60.0;
+            if hours_needed > hours_available {
+                Some(DeadlineConflict {
+                    goal_name: g.goal_name.clone(),
+                    hours_needed: (hours_needed * 10.0).round() / 10.0,
+                    hours_available: (hours_available * 10.0).round() / 10.0,
+                })
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
 /// Generate an AI briefing by streaming LLM output as Tauri events.
 ///
 /// Events emitted:
@@ -45,10 +200,21 @@ pub async fn generate_briefing(
     gateway: State<'_, AiGateway>,
     heartbeat_state: State<'_, crate::heartbeat::HeartbeatState>,
 ) -> Result<(), String> {
-    // Compute scored project data from the scoring engine
-    let scoring_result = {
+    // Compute scored project data and structured briefing context from the scoring engine
+    let (scoring_result, carryover, time_context, goals, conflicts) = {
         let db = db_state.lock().map_err(|e| e.to_string())?;
-        compute_scores(&db)?
+        let scoring = compute_scores(&db)?;
+
+        let today = chrono::Local::now().date_naive();
+        let yesterday = (today - chrono::Duration::days(1)).format("%Y-%m-%d").to_string();
+
+        let carryover = compute_carryover(&db, &yesterday);
+        let time_context = compute_time_context(&db, today);
+        let goals = build_briefing_goals(&scoring, today);
+        let available_minutes_f64 = time_context.available_hours * 60.0;
+        let conflicts = compute_conflicts(&db, &goals, available_minutes_f64);
+
+        (scoring, carryover, time_context, goals, conflicts)
     };
 
     // Serialize scoring result as JSON for the LLM user message
@@ -106,6 +272,18 @@ pub async fn generate_briefing(
             match serde_json::from_str::<serde_json::Value>(cleaned) {
                 Ok(mut parsed) => {
                     merge_project_ids(&mut parsed, &scoring_result);
+
+                    // Inject structured data (NOT LLM-generated) per D-05, D-07, D-09
+                    if !carryover.is_empty() {
+                        parsed["carryover"] = serde_json::to_value(&carryover).unwrap_or_default();
+                    }
+                    if !goals.is_empty() {
+                        parsed["goals"] = serde_json::to_value(&goals).unwrap_or_default();
+                    }
+                    if !conflicts.is_empty() {
+                        parsed["conflicts"] = serde_json::to_value(&conflicts).unwrap_or_default();
+                    }
+                    parsed["timeContext"] = serde_json::to_value(&time_context).unwrap_or_default();
 
                     let final_json_string =
                         serde_json::to_string(&parsed).map_err(|e| e.to_string())?;
@@ -236,7 +414,9 @@ fn build_briefing_system_prompt_json() -> String {
               \"tags\": [\"overdue\", \"blocked\"],\n\
               \"blockers\": [\"Description of blocker\"],\n\
               \"deadlines\": [\"Task X due tomorrow\"],\n\
-              \"wins\": [\"Completed Task Y yesterday\"]\n\
+              \"wins\": [\"Completed Task Y yesterday\"],\n\
+              \"goalName\": \"Goal name or null\",\n\
+              \"goalProgressPercent\": 45\n\
             }}\n\
           ]\n\
         }}\n\
@@ -248,7 +428,9 @@ fn build_briefing_system_prompt_json() -> String {
         - Omit empty sections (if no blockers, omit the blockers array or leave empty).\n\
         - Do NOT add projects not present in the input data.\n\
         - Do NOT include markdown formatting in any field.\n\
-        - The projectId field MUST match the projectId from the input data exactly.",
+        - The projectId field MUST match the projectId from the input data exactly.\n\
+        - Include goalName and goalProgressPercent from the input data. If a project has a goal, include it. Otherwise use null.\n\
+        - Do NOT generate carryover, conflicts, or timeContext fields -- those are computed separately.",
         time_context
     )
 }
@@ -366,6 +548,9 @@ mod briefing_json_tests {
                 blockers: vec![],
                 deadlines: vec![],
                 wins: vec![],
+                goal_name: None,
+                goal_deadline: None,
+                goal_progress_percent: None,
             }],
             busy_score: 0.5,
             total_meetings: 1,

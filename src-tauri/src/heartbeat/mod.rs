@@ -181,7 +181,7 @@ fn get_tasks_with_due_dates_excluding_backlog(
 }
 
 /// Read work hours configuration from app_settings.
-fn read_work_hours_config(db: &Database) -> Result<WorkHoursConfig, String> {
+pub(crate) fn read_work_hours_config(db: &Database) -> Result<WorkHoursConfig, String> {
     let json_str = db
         .get_app_setting("work_hours")
         .map_err(|e| e.to_string())?;
@@ -206,7 +206,7 @@ fn read_work_hours_config(db: &Database) -> Result<WorkHoursConfig, String> {
 
 /// Query calendar events for a date range, grouped by date.
 /// Converts RFC3339 timestamps to HH:mm for the scheduling CalendarEvent type.
-fn get_calendar_events_for_range(
+pub(crate) fn get_calendar_events_for_range(
     db: &Database,
     from: NaiveDate,
     through: NaiveDate,

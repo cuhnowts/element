@@ -24,6 +24,9 @@ pub struct ScoredProject {
     pub blockers: Vec<String>,
     pub deadlines: Vec<String>,
     pub wins: Vec<String>,
+    pub goal_name: Option<String>,
+    pub goal_deadline: Option<String>,
+    pub goal_progress_percent: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -99,6 +102,75 @@ fn compute_scores_for_date(db: &Database, today: NaiveDate) -> Result<ScoringRes
         }
     }
 
+    // Query goal data for projects
+    let mut project_goal_data: HashMap<String, (Option<String>, Option<String>)> = HashMap::new();
+    {
+        let mut goal_stmt = conn.prepare(
+            "SELECT id, goal, goal_deadline FROM projects WHERE goal IS NOT NULL AND goal != ''"
+        ).map_err(|e| format!("Failed to prepare goal query: {}", e))?;
+        let goal_rows = goal_stmt.query_map([], |row| {
+            let pid: String = row.get(0)?;
+            let goal: Option<String> = row.get(1)?;
+            let deadline: Option<String> = row.get(2)?;
+            Ok((pid, goal, deadline))
+        }).map_err(|e| format!("Failed to query goals: {}", e))?;
+        for row in goal_rows {
+            let (pid, goal, deadline) = row.map_err(|e| format!("Goal row error: {}", e))?;
+            project_goal_data.insert(pid, (goal, deadline));
+        }
+    }
+
+    // Compute per-project progress from active phase
+    let mut project_progress: HashMap<String, f64> = HashMap::new();
+    {
+        let mut phase_stmt = conn.prepare(
+            "SELECT ph.id, ph.project_id, ph.sort_order FROM phases ph ORDER BY ph.sort_order"
+        ).map_err(|e| format!("Failed to prepare phase query: {}", e))?;
+        let phases: Vec<(String, String, i32)> = phase_stmt.query_map([], |row| {
+            Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+        }).map_err(|e| e.to_string())?
+          .filter_map(|r| r.ok())
+          .filter(|(_, _, sort)| *sort < 999)
+          .collect();
+
+        // Group phases by project
+        let mut phases_by_project: HashMap<String, Vec<String>> = HashMap::new();
+        for (phase_id, project_id, _) in &phases {
+            phases_by_project.entry(project_id.clone()).or_default().push(phase_id.clone());
+        }
+
+        // For each project, find active phase and compute progress
+        for (project_id, phase_ids) in &phases_by_project {
+            let mut found_active = false;
+            for pid in phase_ids {
+                let task_count: i32 = conn.query_row(
+                    "SELECT COUNT(*) FROM tasks WHERE phase_id = ?1 AND status NOT IN ('cancelled', 'skipped')",
+                    rusqlite::params![pid],
+                    |row| row.get(0),
+                ).unwrap_or(0);
+                let complete_count: i32 = conn.query_row(
+                    "SELECT COUNT(*) FROM tasks WHERE phase_id = ?1 AND status = 'complete'",
+                    rusqlite::params![pid],
+                    |row| row.get(0),
+                ).unwrap_or(0);
+                if task_count == 0 || complete_count < task_count {
+                    if task_count > 0 {
+                        let percent = (complete_count as f64 / task_count as f64) * 100.0;
+                        project_progress.insert(project_id.clone(), percent.round());
+                    } else {
+                        project_progress.insert(project_id.clone(), 0.0);
+                    }
+                    found_active = true;
+                    break;
+                }
+            }
+            if !found_active && !phase_ids.is_empty() {
+                // All phases complete
+                project_progress.insert(project_id.clone(), 100.0);
+            }
+        }
+    }
+
     // Score each project
     let mut scored_projects: Vec<ScoredProject> = Vec::new();
 
@@ -146,6 +218,11 @@ fn compute_scores_for_date(db: &Database, today: NaiveDate) -> Result<ScoringRes
             .map(|t| t.title.clone())
             .collect();
 
+        let (goal_name, goal_deadline) = project_goal_data.get(project_id)
+            .map(|(g, d)| (g.clone(), d.clone()))
+            .unwrap_or((None, None));
+        let goal_progress_percent = project_progress.get(project_id).copied();
+
         scored_projects.push(ScoredProject {
             project_id: project_id.clone(),
             name: name.clone(),
@@ -154,6 +231,9 @@ fn compute_scores_for_date(db: &Database, today: NaiveDate) -> Result<ScoringRes
             blockers,
             deadlines,
             wins,
+            goal_name,
+            goal_deadline,
+            goal_progress_percent,
         });
     }
 
@@ -191,7 +271,22 @@ fn compute_scores_for_date(db: &Database, today: NaiveDate) -> Result<ScoringRes
         .unwrap_or(0);
 
     let committed_minutes = block_minutes + event_minutes;
-    let busy_score = (committed_minutes as f64 / 480.0).clamp(0.0, 1.0);
+    let workday_minutes = {
+        let wh = crate::heartbeat::read_work_hours_config(db);
+        match wh {
+            Ok(config) => {
+                let start_parts: Vec<i32> = config.start_time.split(':').filter_map(|s| s.parse().ok()).collect();
+                let end_parts: Vec<i32> = config.end_time.split(':').filter_map(|s| s.parse().ok()).collect();
+                if start_parts.len() == 2 && end_parts.len() == 2 {
+                    (end_parts[0] * 60 + end_parts[1]) - (start_parts[0] * 60 + start_parts[1])
+                } else {
+                    480
+                }
+            }
+            Err(_) => 480,
+        }
+    };
+    let busy_score = (committed_minutes as f64 / workday_minutes as f64).clamp(0.0, 1.0);
 
     // Count total meetings for today
     let total_meetings: i32 = conn
