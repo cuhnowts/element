@@ -208,7 +208,7 @@ Plans:
 **Plans**: 3 plans
 Plans:
 - [x] 51-01-PLAN.md — Rust types + pure functions: meeting load, task filtering, capacity projection, auto tier
-- [ ] 51-02-PLAN.md — Tauri commands + generate_schedule integration + auto tier wiring
+- [x] 51-02-PLAN.md — Tauri commands + generate_schedule integration + auto tier wiring
 - [ ] 51-03-PLAN.md — Frontend: TS types, CapacityStatRow, TierBadge, GoalHeroCard + TaskDetail wiring
 
 ## Progress
@@ -270,7 +270,7 @@ Note: Phase 51 depends only on Phase 47 (not 49/50), so it could be parallelized
 | 48. Simplified Project View | v1.9 | 2/2 | Complete    | 2026-04-11 |
 | 49. Goal-Oriented Briefing | v1.9 | 3/3 | Complete    | 2026-04-11 |
 | 50. Conversational Briefing | v1.9 | 3/3 | Complete   | 2026-04-11 |
-| 51. Smart Scheduling & Execution Routing | v1.9 | 2/4 | In Progress|  |
+| 51. Smart Scheduling & Execution Routing | v1.9 | 3/4 | In Progress|  |
 
 ## Backlog
 
@@ -278,7 +278,7 @@ Note: Phase 51 depends only on Phase 47 (not 49/50), so it could be parallelized
 
 **Goal:** Fix platform-specific code that prevents Windows usage. Critical: `engine/shell.rs` hardcodes `sh -c` (needs `cmd /C` on Windows). Medium: `SettingsPage.tsx` shortcut only checks `metaKey` (needs `ctrlKey` fallback), `filesystem.rs` uses `/dev/null` (needs `NUL` on Windows). Low: several test files use Unix-specific paths/commands needing conditional compilation.
 **Requirements:** TBD
-**Plans:** 2/4 plans executed
+**Plans:** 3/4 plans executed
 
 Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
