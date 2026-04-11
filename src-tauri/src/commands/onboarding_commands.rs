@@ -219,9 +219,30 @@ pub async fn generate_context_file(
         .get_project(&project_id)
         .map_err(|e| format!("Failed to get project: {}", e))?;
 
-    let tier = tier_override
-        .or_else(|| project.planning_tier.clone())
-        .unwrap_or_else(|| "quick".to_string());
+    // Auto-determine tier at execution time (per D-04, D-06)
+    let auto_tier = {
+        let conn = db.conn();
+        let total_tasks: usize = conn
+            .prepare("SELECT COUNT(*) FROM tasks t JOIN phases p ON t.phase_id = p.id WHERE p.project_id = ?1 AND (p.sort_order IS NULL OR p.sort_order < 999)")
+            .map_err(|e| e.to_string())?
+            .query_row(rusqlite::params![&project.id], |row| row.get::<_, usize>(0))
+            .unwrap_or(0);
+        let completed_tasks: usize = conn
+            .prepare("SELECT COUNT(*) FROM tasks t JOIN phases p ON t.phase_id = p.id WHERE p.project_id = ?1 AND t.status = 'complete' AND (p.sort_order IS NULL OR p.sort_order < 999)")
+            .map_err(|e| e.to_string())?
+            .query_row(rusqlite::params![&project.id], |row| row.get::<_, usize>(0))
+            .unwrap_or(0);
+        let has_phases: bool = conn
+            .prepare("SELECT COUNT(*) FROM phases WHERE project_id = ?1 AND (sort_order IS NULL OR sort_order < 999)")
+            .map_err(|e| e.to_string())?
+            .query_row(rusqlite::params![&project.id], |row| row.get::<_, usize>(0))
+            .map(|count| count > 1)
+            .unwrap_or(false);
+        crate::scheduling::capacity::determine_execution_tier(total_tasks, completed_tasks, has_phases).to_string()
+    };
+    let tier = tier_override.unwrap_or(auto_tier.clone());
+    // Persist auto-determined tier for UI display (TierBadge)
+    let _ = db.set_planning_tier(&project.id, Some(&auto_tier));
     let effective_description = description_override.unwrap_or_else(|| project.description.clone());
 
     let directory_path = project

@@ -1,10 +1,19 @@
 use rusqlite::OptionalExtension;
+use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, State};
 
 use crate::db::connection::Database;
 use crate::models::task::TaskPriority;
 use crate::plugins::core::calendar as cal_mod;
 use crate::scheduling::types::{ScheduleBlock, TaskWithPriority, WorkHoursConfig};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ScheduleResponse {
+    pub blocks: Vec<ScheduleBlock>,
+    pub deferred_count: usize,
+    pub is_heavy_meeting_day: bool,
+}
 
 /// Default work hours used when none are configured in the database.
 fn default_work_hours() -> WorkHoursConfig {
@@ -63,11 +72,98 @@ fn query_schedulable_tasks(db: &Database, date: &str) -> Result<Vec<TaskWithPrio
         .map_err(|e| e.to_string())
 }
 
+/// Fetch calendar events for a single date, returning scheduler-format CalendarEvents.
+/// Extracted from generate_schedule_for_date to be reusable.
+fn fetch_calendar_events_for_date(
+    db: &Database,
+    date: &str,
+) -> Vec<crate::scheduling::types::CalendarEvent> {
+    let date_start = format!("{}T00:00:00Z", date);
+    let date_end = format!("{}T23:59:59Z", date);
+    match cal_mod::list_events_for_range(db.conn(), &date_start, &date_end) {
+        Ok(db_events) => db_events
+            .iter()
+            .filter(|e| !e.all_day)
+            .filter(|e| e.status != "cancelled")
+            .filter_map(|e| {
+                let start = chrono::DateTime::parse_from_rfc3339(&e.start_time).ok()?;
+                let end = chrono::DateTime::parse_from_rfc3339(&e.end_time).ok()?;
+                let local_start = start.with_timezone(&chrono::Local);
+                let local_end = end.with_timezone(&chrono::Local);
+                Some(crate::scheduling::types::CalendarEvent {
+                    id: e.id.clone(),
+                    title: e.title.clone(),
+                    start_time: local_start.format("%H:%M").to_string(),
+                    end_time: local_end.format("%H:%M").to_string(),
+                    account_color: None,
+                })
+            })
+            .collect(),
+        Err(e) => {
+            eprintln!(
+                "Warning: failed to load calendar events for {}: {}",
+                date, e
+            );
+            vec![]
+        }
+    }
+}
+
+/// Fetch calendar events for a date range, grouped by date (for capacity calculation).
+fn fetch_calendar_events_by_date(
+    db: &Database,
+    from: chrono::NaiveDate,
+    through: chrono::NaiveDate,
+) -> std::collections::HashMap<chrono::NaiveDate, Vec<crate::scheduling::types::CalendarEvent>> {
+    let mut map = std::collections::HashMap::new();
+    let mut current = from;
+    while current <= through {
+        let date_str = current.format("%Y-%m-%d").to_string();
+        let events = fetch_calendar_events_for_date(db, &date_str);
+        if !events.is_empty() {
+            map.insert(current, events);
+        }
+        current = current.succ_opt().unwrap();
+    }
+    map
+}
+
+/// Query estimated_minutes for all incomplete, non-backlog tasks in a project.
+fn query_project_task_estimates(
+    db: &Database,
+    project_id: &str,
+) -> Result<Vec<Option<i32>>, String> {
+    let conn = db.conn();
+    let mut stmt = conn
+        .prepare(
+            "SELECT t.estimated_minutes
+             FROM tasks t
+             LEFT JOIN phases p ON t.phase_id = p.id
+             WHERE p.project_id = ?1
+             AND t.status != 'complete'
+             AND (p.sort_order IS NULL OR p.sort_order < 999)
+             ORDER BY t.created_at ASC",
+        )
+        .map_err(|e| e.to_string())?;
+
+    let rows = stmt
+        .query_map(rusqlite::params![project_id], |row| {
+            row.get::<_, Option<i32>>(0)
+        })
+        .map_err(|e| e.to_string())?;
+
+    rows.collect::<Result<Vec<_>, _>>()
+        .map_err(|e| e.to_string())
+}
+
 /// Generate a schedule for a given date using a direct `&Database` reference.
 ///
 /// This is the shared implementation used by both the Tauri command and the
 /// manifest builder (which has no async/Tauri context).
-pub fn generate_schedule_for_date(db: &Database, date: &str) -> Result<Vec<ScheduleBlock>, String> {
+pub fn generate_schedule_for_date(
+    db: &Database,
+    date: &str,
+) -> Result<ScheduleResponse, String> {
     // 1. Get work hours (default to 09:00-17:00 Mon-Fri if not configured)
     let work_hours = read_work_hours_from_db(db)?.unwrap_or_else(default_work_hours);
 
@@ -78,45 +174,30 @@ pub fn generate_schedule_for_date(db: &Database, date: &str) -> Result<Vec<Sched
     let day_abbrev = day_str[..3].to_string();
 
     if !work_hours.work_days.contains(&day_abbrev) {
-        return Ok(vec![]);
+        return Ok(ScheduleResponse {
+            blocks: vec![],
+            deferred_count: 0,
+            is_heavy_meeting_day: false,
+        });
     }
 
-    // 3. Fetch real calendar events for this date and convert to scheduler format
-    let calendar_events: Vec<crate::scheduling::types::CalendarEvent> = {
-        let date_start = format!("{}T00:00:00Z", date);
-        let date_end = format!("{}T23:59:59Z", date);
-        match cal_mod::list_events_for_range(db.conn(), &date_start, &date_end) {
-            Ok(db_events) => db_events
-                .iter()
-                .filter(|e| !e.all_day) // All-day events don't block specific time slots
-                .filter(|e| e.status != "cancelled") // Skip cancelled events
-                .filter_map(|e| {
-                    // Parse RFC3339 timestamps to local HH:mm for the scheduling algorithm
-                    let start = chrono::DateTime::parse_from_rfc3339(&e.start_time).ok()?;
-                    let end = chrono::DateTime::parse_from_rfc3339(&e.end_time).ok()?;
-                    let local_start = start.with_timezone(&chrono::Local);
-                    let local_end = end.with_timezone(&chrono::Local);
-                    Some(crate::scheduling::types::CalendarEvent {
-                        id: e.id.clone(),
-                        title: e.title.clone(),
-                        start_time: local_start.format("%H:%M").to_string(),
-                        end_time: local_end.format("%H:%M").to_string(),
-                        account_color: None,
-                    })
-                })
-                .collect(),
-            Err(e) => {
-                eprintln!(
-                    "Warning: failed to load calendar events for {}: {}",
-                    date, e
-                );
-                vec![] // Graceful fallback -- schedule without calendar awareness
-            }
-        }
-    };
+    // 3. Fetch real calendar events for this date
+    let calendar_events = fetch_calendar_events_for_date(db, date);
 
     // 4. Get non-backlog tasks with no confirmed schedule block for this date
     let tasks = query_schedulable_tasks(db, date)?;
+
+    // 4.5. Compute meeting load and filter tasks on heavy days (SCHED-01, per D-01/D-02)
+    let meeting_load =
+        crate::scheduling::assignment::compute_meeting_load(&work_hours, &calendar_events);
+    let (filtered_tasks, deferred_count) = if meeting_load.is_heavy {
+        crate::scheduling::assignment::filter_tasks_for_available_blocks(
+            &tasks,
+            &meeting_load.available_blocks,
+        )
+    } else {
+        (tasks, 0)
+    };
 
     // 5. Find open blocks
     let open_blocks = crate::scheduling::time_blocks::find_open_blocks(
@@ -126,16 +207,24 @@ pub fn generate_schedule_for_date(db: &Database, date: &str) -> Result<Vec<Sched
         work_hours.min_block_minutes,
     );
 
-    // 6. Assign tasks to blocks
+    // 6. Assign filtered tasks to blocks
     let today = chrono::Local::now().date_naive();
-    let schedule_blocks =
-        crate::scheduling::assignment::assign_tasks_to_blocks(&open_blocks, &tasks, date, today);
+    let schedule_blocks = crate::scheduling::assignment::assign_tasks_to_blocks(
+        &open_blocks,
+        &filtered_tasks,
+        date,
+        today,
+    );
 
     // 7. Sort by start_time and return
     let mut all_blocks = schedule_blocks;
     all_blocks.sort_by(|a, b| a.start_time.cmp(&b.start_time));
 
-    Ok(all_blocks)
+    Ok(ScheduleResponse {
+        blocks: all_blocks,
+        deferred_count,
+        is_heavy_meeting_day: meeting_load.is_heavy,
+    })
 }
 
 fn read_work_hours_from_db(db: &Database) -> Result<Option<WorkHoursConfig>, String> {
@@ -204,7 +293,7 @@ pub async fn save_work_hours(
 pub async fn generate_schedule(
     date: String,
     state: State<'_, std::sync::Arc<std::sync::Mutex<Database>>>,
-) -> Result<Vec<ScheduleBlock>, String> {
+) -> Result<ScheduleResponse, String> {
     let db = state.lock().map_err(|e| e.to_string())?;
     generate_schedule_for_date(&db, &date)
 }
@@ -545,6 +634,57 @@ pub async fn list_work_blocks(
         .collect();
 
     Ok(blocks)
+}
+
+#[tauri::command]
+pub async fn get_meeting_load(
+    date: String,
+    state: State<'_, std::sync::Arc<std::sync::Mutex<Database>>>,
+) -> Result<crate::scheduling::types::MeetingLoadSummary, String> {
+    let db = state.lock().map_err(|e| e.to_string())?;
+    let work_hours = read_work_hours_from_db(&db)?.unwrap_or_else(default_work_hours);
+    let calendar_events = fetch_calendar_events_for_date(&db, &date);
+    Ok(crate::scheduling::assignment::compute_meeting_load(
+        &work_hours,
+        &calendar_events,
+    ))
+}
+
+#[tauri::command]
+pub async fn get_capacity_projection(
+    project_id: String,
+    state: State<'_, std::sync::Arc<std::sync::Mutex<Database>>>,
+) -> Result<Option<crate::scheduling::types::CapacityProjection>, String> {
+    let db = state.lock().map_err(|e| e.to_string())?;
+    let project = db.get_project(&project_id).map_err(|e| e.to_string())?;
+
+    let deadline_str = match &project.goal_deadline {
+        Some(d) if !d.is_empty() => d.clone(),
+        _ => return Ok(None),
+    };
+    let deadline = chrono::NaiveDate::parse_from_str(&deadline_str, "%Y-%m-%d")
+        .map_err(|e| format!("Invalid deadline format: {}", e))?;
+
+    let today = chrono::Local::now().date_naive();
+    let days_remaining = (deadline - today).num_days();
+
+    let work_hours = read_work_hours_from_db(&db)?.unwrap_or_else(default_work_hours);
+    let events_by_date = fetch_calendar_events_by_date(&db, today, deadline);
+    let daily_capacities = crate::heartbeat::risk::calculate_daily_capacity(
+        &work_hours,
+        &events_by_date,
+        today,
+        deadline,
+    );
+    let task_estimates = query_project_task_estimates(&db, &project_id)?;
+
+    let projection = crate::scheduling::capacity::compute_capacity_projection(
+        days_remaining,
+        &daily_capacities,
+        &task_estimates,
+    );
+
+    Ok(Some(projection))
 }
 
 #[cfg(test)]

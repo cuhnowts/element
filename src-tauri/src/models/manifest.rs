@@ -125,7 +125,8 @@ pub fn build_manifest_string(db: &Database) -> Result<String, String> {
 /// (with OVERFLOW detection), and a list of tasks without due dates.
 pub fn build_schedule_section(db: &Database) -> Result<String, String> {
     let today = chrono::Local::now().format("%Y-%m-%d").to_string();
-    let blocks = generate_schedule_for_date(db, &today)?;
+    let schedule_response = generate_schedule_for_date(db, &today)?;
+    let blocks = schedule_response.blocks;
 
     let mut section = String::from("\n## Today's Schedule\n\n");
 

@@ -320,6 +320,8 @@ pub fn run() {
             save_work_hours,
             generate_schedule,
             apply_schedule,
+            get_meeting_load,
+            get_capacity_projection,
             run_cli_tool,
             write_agent_file,
             resolve_mcp_server_path,
