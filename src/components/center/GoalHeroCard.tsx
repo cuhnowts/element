@@ -1,6 +1,7 @@
 import { Pencil, Target } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DeadlineChip } from "@/components/shared/DeadlineChip";
+import { CapacityStatRow } from "@/components/shared/SchedulingBadges";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,21 @@ export function GoalHeroCard({ projectId, goal, goalDeadline, progress }: GoalHe
   const [isEditing, setIsEditing] = useState(false);
   const goalTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const deadlineTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Capacity projection selectors (stable individual fields per zustand best practices)
+  const loadCapacityProjection = useStore((s) => s.loadCapacityProjection);
+  const daysRemaining = useStore((s) => s.capacityProjections[projectId]?.daysRemaining);
+  const hoursAvailable = useStore((s) => s.capacityProjections[projectId]?.hoursAvailable);
+  const hoursNeeded = useStore((s) => s.capacityProjections[projectId]?.hoursNeeded);
+  const unestimatedTaskCount = useStore(
+    (s) => s.capacityProjections[projectId]?.unestimatedTaskCount,
+  );
+  const capacityStatus = useStore((s) => s.capacityProjections[projectId]?.status);
+
+  // Load capacity projection when projectId changes
+  useEffect(() => {
+    loadCapacityProjection(projectId);
+  }, [projectId, loadCapacityProjection]);
 
   // Sync localGoal from prop when projectId changes
   useEffect(() => {
@@ -141,6 +157,21 @@ export function GoalHeroCard({ projectId, goal, goalDeadline, progress }: GoalHe
         </span>
         {dl && <span className={URGENCY_CLASSES[dl.urgency]}>{dl.text}</span>}
       </div>
+      {!isEditing &&
+        daysRemaining != null &&
+        hoursAvailable != null &&
+        hoursNeeded != null &&
+        capacityStatus && (
+          <div className="mt-2">
+            <CapacityStatRow
+              daysLeft={daysRemaining}
+              hoursAvailable={hoursAvailable}
+              hoursNeeded={hoursNeeded}
+              unestimatedCount={unestimatedTaskCount ?? 0}
+              status={capacityStatus}
+            />
+          </div>
+        )}
     </Card>
   );
 }

@@ -1,7 +1,13 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { AiProvider, CreateProviderInput, ModelInfo } from "../types/ai";
 import type { BatchCreateResult, PlanOutput } from "../types/onboarding";
-import type { ScheduleBlock, WorkHoursConfig } from "../types/scheduling";
+import type {
+  CapacityProjection,
+  MeetingLoadSummary,
+  ScheduleBlock,
+  ScheduleResponse,
+  WorkHoursConfig,
+} from "../types/scheduling";
 import type {
   CalendarAccount,
   CalendarEvent,
@@ -143,8 +149,11 @@ export const api = {
   getWorkHours: () => invoke<WorkHoursConfig | null>("get_work_hours"),
   saveWorkHours: (config: WorkHoursConfig) =>
     invoke<WorkHoursConfig>("save_work_hours", { config }),
-  generateSchedule: (date: string) => invoke<ScheduleBlock[]>("generate_schedule", { date }),
+  generateSchedule: (date: string) => invoke<ScheduleResponse>("generate_schedule", { date }),
   applySchedule: (blocks: ScheduleBlock[]) => invoke<void>("apply_schedule", { blocks }),
+  getMeetingLoad: (date: string) => invoke<MeetingLoadSummary>("get_meeting_load", { date }),
+  getCapacityProjection: (projectId: string) =>
+    invoke<CapacityProjection | null>("get_capacity_projection", { projectId }),
 
   // AI Providers
   listAiProviders: () => invoke<AiProvider[]>("list_ai_providers"),

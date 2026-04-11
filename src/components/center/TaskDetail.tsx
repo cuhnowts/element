@@ -2,7 +2,7 @@ import { ArrowLeft, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { DatePickerPopover } from "@/components/shared/DatePickerPopover";
 import { DurationChips } from "@/components/shared/DurationChips";
-import { SchedulingBadges } from "@/components/shared/SchedulingBadges";
+import { SchedulingBadges, TierBadge } from "@/components/shared/SchedulingBadges";
 import {
   Accordion,
   AccordionContent,
@@ -305,6 +305,15 @@ export function TaskDetail() {
                   : false
               }
             />
+            {(() => {
+              const taskPhase = phases.find((p) => p.id === selectedTask.phaseId);
+              const taskProject = taskPhase
+                ? projects.find((pr) => pr.id === taskPhase.projectId)
+                : null;
+              return taskProject?.planningTier ? (
+                <TierBadge tier={taskProject.planningTier} />
+              ) : null;
+            })()}
             <div>
               <span className="text-xs font-semibold tracking-wide uppercase text-muted-foreground block mb-2">
                 Duration

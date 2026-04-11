@@ -114,3 +114,62 @@ export function SchedulingBadges({
     </div>
   );
 }
+
+const TIER_CONFIG: Record<string, { label: string; variant: "secondary" | "outline" }> = {
+  quick: { label: "Quick", variant: "secondary" },
+  medium: { label: "Medium", variant: "outline" },
+  full: { label: "GSD", variant: "outline" },
+};
+
+export function TierBadge({ tier }: { tier: string }) {
+  const config = TIER_CONFIG[tier];
+  if (!config) return null;
+  return <Badge variant={config.variant}>{config.label}</Badge>;
+}
+
+interface CapacityStatRowProps {
+  daysLeft: number;
+  hoursAvailable: number;
+  hoursNeeded: number;
+  unestimatedCount: number;
+  status: "onTrack" | "tight" | "overCapacity";
+}
+
+const STATUS_COLOR: Record<string, string> = {
+  onTrack: "text-green-500",
+  tight: "text-amber-500",
+  overCapacity: "text-red-500",
+};
+
+export function CapacityStatRow({
+  daysLeft,
+  hoursAvailable,
+  hoursNeeded,
+  unestimatedCount,
+  status,
+}: CapacityStatRowProps) {
+  const colorClass = STATUS_COLOR[status] ?? "text-muted-foreground";
+  const hoursAvailRounded = Math.round(hoursAvailable * 10) / 10;
+  const hoursNeededRounded = Math.round(hoursNeeded * 10) / 10;
+
+  return (
+    <div
+      className={`flex items-center gap-2 text-sm ${colorClass}`}
+      role="status"
+      aria-label={`Goal capacity: ${daysLeft} days left, ${hoursAvailRounded} hours available, ${hoursNeededRounded} hours needed`}
+    >
+      <span>{daysLeft}d left</span>
+      <span>{"\u00B7"}</span>
+      <span>{hoursAvailRounded}h available</span>
+      <span>{"\u00B7"}</span>
+      <span>
+        {hoursNeededRounded}h needed
+        {unestimatedCount > 0 && (
+          <span className="text-muted-foreground ml-1 text-xs">
+            ({unestimatedCount} task{unestimatedCount > 1 ? "s" : ""} unestimated)
+          </span>
+        )}
+      </span>
+    </div>
+  );
+}

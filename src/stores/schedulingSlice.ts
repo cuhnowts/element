@@ -1,6 +1,10 @@
 import type { StateCreator } from "zustand";
 import { api } from "../lib/tauri";
-import type { ScheduleBlock, WorkHoursConfig } from "../types/scheduling";
+import type {
+  CapacityProjection,
+  ScheduleBlock,
+  WorkHoursConfig,
+} from "../types/scheduling";
 import type { AppStore } from "./index";
 
 export interface SchedulingSlice {
@@ -8,11 +12,15 @@ export interface SchedulingSlice {
   workHours: WorkHoursConfig | null;
   isScheduleLoading: boolean;
   scheduleDate: string; // ISO date string
+  deferredCount: number;
+  isHeavyMeetingDay: boolean;
+  capacityProjections: Record<string, CapacityProjection>;
   loadWorkHours: () => Promise<void>;
   saveWorkHours: (config: WorkHoursConfig) => Promise<void>;
   generateSchedule: (date?: string) => Promise<void>;
   applySchedule: () => Promise<void>;
   setScheduleDate: (date: string) => void;
+  loadCapacityProjection: (projectId: string) => Promise<void>;
 }
 
 function todayISO(): string {
@@ -27,6 +35,9 @@ export const createSchedulingSlice: StateCreator<AppStore, [], [], SchedulingSli
   workHours: null,
   isScheduleLoading: false,
   scheduleDate: todayISO(),
+  deferredCount: 0,
+  isHeavyMeetingDay: false,
+  capacityProjections: {},
   loadWorkHours: async () => {
     const workHours = await api.getWorkHours();
     set({ workHours });
@@ -39,8 +50,13 @@ export const createSchedulingSlice: StateCreator<AppStore, [], [], SchedulingSli
     const targetDate = date || get().scheduleDate;
     set({ isScheduleLoading: true, scheduleDate: targetDate });
     try {
-      const schedule = await api.generateSchedule(targetDate);
-      set({ todaySchedule: schedule, isScheduleLoading: false });
+      const response = await api.generateSchedule(targetDate);
+      set({
+        todaySchedule: response.blocks,
+        deferredCount: response.deferredCount,
+        isHeavyMeetingDay: response.isHeavyMeetingDay,
+        isScheduleLoading: false,
+      });
     } catch {
       set({ isScheduleLoading: false });
     }
@@ -54,4 +70,19 @@ export const createSchedulingSlice: StateCreator<AppStore, [], [], SchedulingSli
     });
   },
   setScheduleDate: (date) => set({ scheduleDate: date }),
+  loadCapacityProjection: async (projectId) => {
+    try {
+      const projection = await api.getCapacityProjection(projectId);
+      if (projection) {
+        set((state) => ({
+          capacityProjections: {
+            ...state.capacityProjections,
+            [projectId]: projection,
+          },
+        }));
+      }
+    } catch {
+      // Silently fail -- capacity is supplementary info
+    }
+  },
 });
