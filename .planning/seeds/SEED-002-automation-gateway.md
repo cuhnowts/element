@@ -44,4 +44,8 @@ Related code and decisions found in the current codebase:
 
 ## Notes
 
-The user's original vision was OpenClaw specifically managing calendars as a "glove" — but the concept generalizes to any external service. Could be OpenClaw, could be a custom self-hosted gateway. The key insight is: Element shouldn't be building N direct integrations; it should talk to one automation layer that handles the service-specific complexity.
+**Core metaphor:** Element is the car (UX, dashboard, interface). OpenClaw is the engine (always-on daemon, 24/7 agent runtime). Element has the axles and wheels — OpenClaw powers it.
+
+This solves the context rot problem directly: OpenClaw's Gateway runs as a persistent daemon even when Element isn't open. Calendar agents, goal-tracking agents, carry-forward agents all run continuously, writing structured artifacts. When Element opens (or context resets), it reads the latest state — no catch-up needed because the engine never stopped.
+
+The agent-tree architecture (SEED context: feedback_agent_native_briefing.md) maps naturally to OpenClaw's session/skill model. Each briefing agent becomes an OpenClaw skill. The Gateway's WebSocket control plane becomes Element's real-time data bus.
