@@ -10,6 +10,7 @@ import { ActionChipBar } from "./ActionChipBar";
 import { BriefingGreeting } from "./BriefingGreeting";
 import { BriefingProjectCard } from "./BriefingProjectCard";
 import { BriefingSummaryCard } from "./BriefingSummaryCard";
+import { CatchUpBanner } from "./CatchUpBanner";
 import { HubChat } from "./HubChat";
 
 export function HubCenterPanel() {
@@ -84,6 +85,9 @@ export function HubCenterPanel() {
 
   return (
     <div className="flex h-full flex-col">
+      {/* Catch-up banner -- appears when overdue/stale tasks exist (D-07) */}
+      <CatchUpBanner />
+
       {/* Fixed greeting area */}
       <div className="shrink-0 px-6 pt-12">
         <BriefingGreeting summary={contextSummary} />
