@@ -1,8 +1,19 @@
 import { create } from "zustand";
-import type { BriefingJSON, BriefingStatus } from "@/types/briefing";
+import type {
+  BriefingGoal,
+  BriefingJSON,
+  BriefingStatus,
+  CarryoverItem,
+  DeadlineConflict,
+} from "@/types/briefing";
 
-// Module-level empty constant for selector stability (per project memory: never return new refs)
+// Module-level empty constants for selector stability (per project memory: never return new refs)
 const EMPTY_BRIEFING: BriefingJSON | null = null;
+const EMPTY_GOALS: BriefingGoal[] = [];
+const EMPTY_CARRYOVER: CarryoverItem[] = [];
+const EMPTY_CONFLICTS: DeadlineConflict[] = [];
+
+export { EMPTY_GOALS, EMPTY_CARRYOVER, EMPTY_CONFLICTS };
 
 interface BriefingState {
   briefingData: BriefingJSON | null; // replaces briefingContent: string
