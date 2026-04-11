@@ -7,15 +7,55 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
 // Mock the tauri API module
 const mockUpdateProjectGoal = vi.fn().mockResolvedValue({});
+const mockUpdateProjectGoalDeadline = vi.fn().mockResolvedValue({});
 const mockLoadProjects = vi.fn();
 vi.mock("@/lib/tauri", () => ({
   api: {
     updateProjectGoal: (...args: unknown[]) => mockUpdateProjectGoal(...args),
+    updateProjectGoalDeadline: (...args: unknown[]) =>
+      mockUpdateProjectGoalDeadline(...args),
   },
 }));
 vi.mock("@/stores", () => ({
   useStore: Object.assign(vi.fn(), {
     getState: () => ({ loadProjects: mockLoadProjects }),
+  }),
+}));
+
+// Mock DeadlineChip to simplify GoalHeroCard tests
+vi.mock("@/components/shared/DeadlineChip", () => ({
+  DeadlineChip: ({
+    deadline,
+    onDeadlineChange,
+  }: {
+    deadline: string | null;
+    onDeadlineChange: (d: string | null) => void;
+  }) => (
+    <button
+      type="button"
+      data-testid="deadline-chip"
+      data-deadline={deadline}
+      onClick={() => onDeadlineChange("2024-12-25")}
+    >
+      {deadline ?? "Set deadline"}
+    </button>
+  ),
+}));
+
+// Mock ProgressBar
+vi.mock("@/components/shared/ProgressBar", () => ({
+  ProgressBar: ({ value }: { value: number }) => (
+    <div data-testid="progress-bar" role="progressbar" aria-valuenow={value}>
+      {value}%
+    </div>
+  ),
+}));
+
+// Mock computeActivePhaseProgress
+vi.mock("@/lib/progress", () => ({
+  computeActivePhaseProgress: vi.fn().mockReturnValue({
+    percent: 42,
+    activePhaseId: "phase-1",
   }),
 }));
 
@@ -25,27 +65,34 @@ describe("GoalHeroCard", () => {
     vi.clearAllMocks();
   });
 
+  const defaultProps = {
+    projectId: "proj-1",
+    goal: "Ship v2 by Q3",
+    goalDeadline: null as string | null,
+    phases: [],
+    tasks: [],
+  };
+
   // PROJ-01: Goal display
   describe("PROJ-01: goal display", () => {
     it("renders goal text when goal is provided", () => {
-      render(<GoalHeroCard projectId="proj-1" goal="Ship v2 by Q3" />);
+      render(<GoalHeroCard {...defaultProps} />);
       expect(screen.getByText("Ship v2 by Q3")).toBeInTheDocument();
     });
 
     it("renders Target icon", () => {
-      render(<GoalHeroCard projectId="proj-1" goal="Ship v2 by Q3" />);
-      // Target icon should be present in the card
+      render(<GoalHeroCard {...defaultProps} />);
       const region = screen.getByRole("region", { name: "Project goal" });
       expect(region).toBeInTheDocument();
     });
 
     it("renders empty state when goal is empty string", () => {
-      render(<GoalHeroCard projectId="proj-1" goal="" />);
+      render(<GoalHeroCard {...defaultProps} goal="" />);
       expect(screen.getByText("Set a project goal...")).toBeInTheDocument();
     });
 
     it("has region role with project goal aria-label", () => {
-      render(<GoalHeroCard projectId="proj-1" goal="Ship v2 by Q3" />);
+      render(<GoalHeroCard {...defaultProps} />);
       const region = screen.getByRole("region", { name: "Project goal" });
       expect(region).toBeInTheDocument();
     });
@@ -54,13 +101,13 @@ describe("GoalHeroCard", () => {
   // PROJ-02: Goal editing
   describe("PROJ-02: goal editing", () => {
     it("shows edit pencil button with aria-label", () => {
-      render(<GoalHeroCard projectId="proj-1" goal="Ship v2 by Q3" />);
+      render(<GoalHeroCard {...defaultProps} />);
       const editButton = screen.getByRole("button", { name: "Edit goal" });
       expect(editButton).toBeInTheDocument();
     });
 
     it("enters edit mode when pencil is clicked", () => {
-      render(<GoalHeroCard projectId="proj-1" goal="Ship v2 by Q3" />);
+      render(<GoalHeroCard {...defaultProps} />);
       const editButton = screen.getByRole("button", { name: "Edit goal" });
       fireEvent.click(editButton);
       const input = screen.getByRole("textbox", { name: "Project goal" });
@@ -68,7 +115,7 @@ describe("GoalHeroCard", () => {
     });
 
     it("enters edit mode when empty card is clicked", () => {
-      render(<GoalHeroCard projectId="proj-1" goal="" />);
+      render(<GoalHeroCard {...defaultProps} goal="" />);
       const emptyText = screen.getByText("Set a project goal...");
       fireEvent.click(emptyText);
       const input = screen.getByRole("textbox", { name: "Project goal" });
@@ -76,7 +123,7 @@ describe("GoalHeroCard", () => {
     });
 
     it("reverts on Escape key", () => {
-      render(<GoalHeroCard projectId="proj-1" goal="Ship v2 by Q3" />);
+      render(<GoalHeroCard {...defaultProps} />);
       const editButton = screen.getByRole("button", { name: "Edit goal" });
       fireEvent.click(editButton);
       const input = screen.getByRole("textbox", { name: "Project goal" });
@@ -87,7 +134,7 @@ describe("GoalHeroCard", () => {
 
     it("calls updateProjectGoal on blur after debounce", async () => {
       vi.useFakeTimers();
-      render(<GoalHeroCard projectId="proj-1" goal="Ship v2 by Q3" />);
+      render(<GoalHeroCard {...defaultProps} />);
       const editButton = screen.getByRole("button", { name: "Edit goal" });
       fireEvent.click(editButton);
       const input = screen.getByRole("textbox", { name: "Project goal" });
@@ -96,7 +143,54 @@ describe("GoalHeroCard", () => {
       await act(async () => {
         vi.advanceTimersByTime(800);
       });
-      expect(mockUpdateProjectGoal).toHaveBeenCalledWith("proj-1", "Updated goal");
+      expect(mockUpdateProjectGoal).toHaveBeenCalledWith(
+        "proj-1",
+        "Updated goal",
+      );
+    });
+  });
+
+  // GOAL-01: Deadline chip integration
+  describe("GOAL-01: deadline chip", () => {
+    it("renders DeadlineChip component", () => {
+      render(<GoalHeroCard {...defaultProps} />);
+      expect(screen.getByTestId("deadline-chip")).toBeInTheDocument();
+    });
+
+    it("passes goalDeadline to DeadlineChip", () => {
+      render(
+        <GoalHeroCard {...defaultProps} goalDeadline="2024-12-25" />,
+      );
+      const chip = screen.getByTestId("deadline-chip");
+      expect(chip).toHaveAttribute("data-deadline", "2024-12-25");
+    });
+
+    it("calls updateProjectGoalDeadline on deadline change after debounce", async () => {
+      vi.useFakeTimers();
+      render(<GoalHeroCard {...defaultProps} />);
+      const chip = screen.getByTestId("deadline-chip");
+      fireEvent.click(chip);
+      await act(async () => {
+        vi.advanceTimersByTime(800);
+      });
+      expect(mockUpdateProjectGoalDeadline).toHaveBeenCalledWith(
+        "proj-1",
+        "2024-12-25",
+      );
+    });
+  });
+
+  // GOAL-02: Progress bar
+  describe("GOAL-02: progress bar", () => {
+    it("renders ProgressBar component", () => {
+      render(<GoalHeroCard {...defaultProps} />);
+      expect(screen.getByTestId("progress-bar")).toBeInTheDocument();
+    });
+
+    it("displays progress value from computeActivePhaseProgress", () => {
+      render(<GoalHeroCard {...defaultProps} />);
+      const bar = screen.getByTestId("progress-bar");
+      expect(bar).toHaveAttribute("aria-valuenow", "42");
     });
   });
 });
