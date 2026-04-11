@@ -11,8 +11,8 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { listen } from "@tauri-apps/api/event";
-import { Bot, Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Plus } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Accordion,
@@ -31,11 +31,13 @@ import { useTerminalSessionStore } from "@/stores/useTerminalSessionStore";
 import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
 import type { PlanOutput } from "@/types/onboarding";
 import { AiPlanReview } from "./AiPlanReview";
+import { FlatTaskList } from "./FlatTaskList";
 import { GoalHeroCard } from "./GoalHeroCard";
 import { PhaseRow } from "./PhaseRow";
 import { type PlanningTier, TierSelectionDialog } from "./TierSelectionDialog";
 import { UnassignedBucket } from "./UnassignedBucket";
 import { WorkspaceButton } from "./WorkspaceButton";
+import { findActivePhase } from "./projectDetailUtils";
 
 // --- Exported helpers for testing ---
 
@@ -55,7 +57,6 @@ export function ProjectDetail() {
   const projects = useStore((s) => s.projects);
   const tasks = useStore((s) => s.tasks);
   const phases = useStore((s) => s.phases);
-  const phasesLoading = useStore((s) => s.phasesLoading);
   const loadPhases = useStore((s) => s.loadPhases);
   const createPhase = useStore((s) => s.createPhase);
   const updatePhase = useStore((s) => s.updatePhase);
@@ -262,8 +263,18 @@ export function ProjectDetail() {
     }, 800);
   };
 
-  // Progress
-  const { complete, total } = computeProgress(tasks);
+  // Active phase derivation (D-11, D-13)
+  const activePhase = useMemo(
+    () => findActivePhase(phases, tasks),
+    [phases, tasks],
+  );
+  const activePhaseTasksRaw = useMemo(
+    () => (activePhase ? tasksForPhase(tasks, activePhase.id) : []),
+    [tasks, activePhase],
+  );
+
+  // Progress (scoped to active phase for hero card)
+  const { complete, total } = computeProgress(activePhaseTasksRaw);
 
   // Sorted phases
   const sortedPhases = [...phases].sort((a, b) => a.sortOrder - b.sortOrder);
@@ -430,35 +441,33 @@ export function ProjectDetail() {
         onLink={(path) => linkDirectory(project.id, path)}
       />
 
-      {/* 4. Phases Section (same DnD logic, updated empty state) */}
+      {/* 4. AI Plan Review OR FlatTaskList (conditional on onboardingStep) */}
       {onboardingStep === "review" && pendingPlan ? (
         <AiPlanReview projectId={project.id} />
       ) : (
-        <div>
-          <span className="text-xs font-semibold tracking-wide uppercase text-muted-foreground block mb-2">
-            Phases
-          </span>
+        <FlatTaskList
+          tasks={activePhaseTasksRaw}
+          onToggle={handleToggleTaskStatus}
+          onSelect={handleSelectTask}
+          onAiBreakdown={handleTierDialogOpen}
+          onAddManual={() => {
+            const title = "New task";
+            if (activePhase) {
+              handleCreateTaskInPhase(activePhase.id, title);
+            } else {
+              handleCreateUnassignedTask(title);
+            }
+          }}
+        />
+      )}
 
-          {!hasContent && !phasesLoading ? (
-            <div className="bg-card rounded-lg p-8 text-center max-w-md mx-auto mt-12">
-              <Bot className="h-8 w-8 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-base font-semibold mb-2">No phases yet</h3>
-              <p className="text-sm text-muted-foreground mb-6">
-                Set a goal above, then use AI to plan your project or add phases manually.
-              </p>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setIsAddingPhase(true);
-                  setNewPhaseName("");
-                }}
-                className="text-sm"
-              >
-                + Add phase manually
-              </Button>
-            </div>
-          ) : (
+      {/* 5. Technical Details Accordion (D-08, D-09, D-10) */}
+      <Accordion>
+        <AccordionItem>
+          <AccordionTrigger className="text-sm font-medium">
+            Technical Details
+          </AccordionTrigger>
+          <AccordionContent>
             <div className="space-y-1">
               <DndContext
                 sensors={sensors}
@@ -507,45 +516,45 @@ export function ProjectDetail() {
                 </DragOverlay>
               </DndContext>
             </div>
-          )}
 
-          {/* Add Phase */}
-          {isAddingPhase ? (
-            <div className="mt-2">
-              <Input
-                autoFocus
-                value={newPhaseName}
-                onChange={(e) => setNewPhaseName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleAddPhase();
-                  if (e.key === "Escape") {
-                    setIsAddingPhase(false);
-                    setNewPhaseName("");
-                  }
+            {/* Add Phase button (inside Technical Details per D-10) */}
+            {isAddingPhase ? (
+              <div className="mt-2">
+                <Input
+                  autoFocus
+                  value={newPhaseName}
+                  onChange={(e) => setNewPhaseName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleAddPhase();
+                    if (e.key === "Escape") {
+                      setIsAddingPhase(false);
+                      setNewPhaseName("");
+                    }
+                  }}
+                  onBlur={handleAddPhase}
+                  placeholder="Phase name..."
+                  className="h-8 text-sm"
+                />
+              </div>
+            ) : (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-xs text-muted-foreground mt-2"
+                onClick={() => {
+                  setIsAddingPhase(true);
+                  setNewPhaseName("");
                 }}
-                onBlur={handleAddPhase}
-                placeholder="Phase name..."
-                className="h-8 text-sm"
-              />
-            </div>
-          ) : (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-xs text-muted-foreground mt-2"
-              onClick={() => {
-                setIsAddingPhase(true);
-                setNewPhaseName("");
-              }}
-            >
-              <Plus className="size-3 mr-1" />
-              Add phase
-            </Button>
-          )}
-        </div>
-      )}
+              >
+                <Plus className="size-3 mr-1" />
+                Add phase
+              </Button>
+            )}
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
 
-      {/* 5. Details Accordion (D-08, D-09) */}
+      {/* 6. Details Accordion (D-08, D-09) */}
       <Accordion>
         <AccordionItem>
           <AccordionTrigger className="text-sm font-medium">Details</AccordionTrigger>
