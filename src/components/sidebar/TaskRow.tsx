@@ -1,4 +1,4 @@
-import { CheckCircle2, Circle, CircleDot, XCircle } from "lucide-react";
+import { CheckCircle2, Circle, CircleDot, SkipForward, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -18,6 +18,7 @@ const STATUS_ICONS: Record<TaskStatus, { icon: typeof Circle; className: string 
   "in-progress": { icon: CircleDot, className: "text-primary" },
   complete: { icon: CheckCircle2, className: "text-[oklch(0.627_0.194_149.214)]" },
   blocked: { icon: XCircle, className: "text-destructive" },
+  skipped: { icon: SkipForward, className: "text-muted-foreground/50" },
 };
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
@@ -25,6 +26,7 @@ const STATUS_LABELS: Record<TaskStatus, string> = {
   "in-progress": "In Progress",
   complete: "Complete",
   blocked: "Blocked",
+  skipped: "Skipped",
 };
 
 interface TaskRowProps {

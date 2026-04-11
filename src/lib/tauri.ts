@@ -31,6 +31,8 @@ export const api = {
     invoke<Project>("update_project", { projectId, name, description }),
   updateProjectGoal: (projectId: string, goal: string) =>
     invoke<Project>("update_project_goal", { projectId, goal }),
+  updateProjectGoalDeadline: (projectId: string, goalDeadline: string | null) =>
+    invoke<Project>("update_project_goal_deadline", { projectId, goalDeadline }),
   deleteProject: (projectId: string) => invoke<void>("delete_project", { projectId }),
 
   // Themes
@@ -64,6 +66,7 @@ export const api = {
 
   // Standalone tasks
   listStandaloneTasks: () => invoke<Task[]>("list_standalone_tasks"),
+  listOverdueStaleTasks: () => invoke<[Task, string][]>("list_overdue_stale_tasks"),
   listTasksByTheme: (themeId: string) => invoke<Task[]>("list_tasks_by_theme", { themeId }),
 
   // Tasks

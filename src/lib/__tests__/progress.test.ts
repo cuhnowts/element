@@ -27,7 +27,6 @@ const makeTask = (id: string, phaseId: string, status: TaskStatus): Task => ({
   scheduledTime: null,
   durationMinutes: null,
   recurrenceRule: null,
-  estimatedMinutes: null,
   phaseId,
   source: "manual",
   createdAt: "",
