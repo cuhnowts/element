@@ -247,4 +247,54 @@ mod tests {
         assert_eq!(result[0].start_time, start.format("%H:%M").to_string());
         assert_eq!(result[0].end_time, end.format("%H:%M").to_string());
     }
+
+    // SCHED-01: Meeting-aware scheduling (Wave 0 stubs)
+    #[test]
+    #[ignore]
+    fn test_compute_meeting_load_no_events() {
+        // 0 events returns is_heavy=false, meeting_percentage=0.0
+        todo!()
+    }
+
+    #[test]
+    #[ignore]
+    fn test_compute_meeting_load_heavy_day() {
+        // 5h meetings on 8h day returns is_heavy=true
+        todo!()
+    }
+
+    #[test]
+    #[ignore]
+    fn test_compute_meeting_load_light_day() {
+        // 3h meetings on 8h day returns is_heavy=false
+        todo!()
+    }
+
+    #[test]
+    #[ignore]
+    fn test_compute_meeting_load_zero_work_minutes() {
+        // bad config with 0 total_work_minutes returns is_heavy=false, no panic
+        todo!()
+    }
+
+    #[test]
+    #[ignore]
+    fn test_filter_tasks_mixed_sizes() {
+        // blocks=[30,60], tasks=[15,45,90] returns ([15,45], 1 deferred)
+        todo!()
+    }
+
+    #[test]
+    #[ignore]
+    fn test_filter_tasks_no_estimate_default() {
+        // tasks with no estimate default to 30min
+        todo!()
+    }
+
+    #[test]
+    #[ignore]
+    fn test_filter_tasks_empty_blocks() {
+        // empty blocks returns ([], N deferred)
+        todo!()
+    }
 }

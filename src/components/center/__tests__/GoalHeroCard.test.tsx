@@ -207,3 +207,11 @@ describe("GoalHeroCard", () => {
     });
   });
 });
+
+// SCHED-03: Capacity projection on GoalHeroCard (Wave 0 stubs)
+describe("GoalHeroCard capacity projection", () => {
+  it.todo("renders CapacityStatRow when capacity data is present");
+  it.todo("does not render CapacityStatRow when no capacity data");
+  it.todo("hides CapacityStatRow when in editing mode");
+  it.todo("calls loadCapacityProjection on mount with projectId");
+});
