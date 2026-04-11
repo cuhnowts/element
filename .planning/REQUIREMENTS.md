@@ -67,25 +67,25 @@ Requirements for milestone v1.9 "Don't Lose the Plot." Each maps to roadmap phas
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| GOAL-01 | — | Pending |
-| GOAL-02 | — | Pending |
-| GOAL-03 | — | Pending |
-| VIEW-01 | — | Pending |
-| VIEW-02 | — | Pending |
-| BRIEF-01 | — | Pending |
-| BRIEF-02 | — | Pending |
-| BRIEF-03 | — | Pending |
-| BRIEF-04 | — | Pending |
-| BRIEF-05 | — | Pending |
-| SCHED-01 | — | Pending |
-| SCHED-02 | — | Pending |
-| SCHED-03 | — | Pending |
+| GOAL-01 | Phase 47 | Pending |
+| GOAL-02 | Phase 47 | Pending |
+| GOAL-03 | Phase 47 | Pending |
+| VIEW-01 | Phase 48 | Pending |
+| VIEW-02 | Phase 48 | Pending |
+| BRIEF-01 | Phase 49 | Pending |
+| BRIEF-02 | Phase 49 | Pending |
+| BRIEF-03 | Phase 49 | Pending |
+| BRIEF-04 | Phase 49 | Pending |
+| BRIEF-05 | Phase 50 | Pending |
+| SCHED-01 | Phase 51 | Pending |
+| SCHED-02 | Phase 51 | Pending |
+| SCHED-03 | Phase 51 | Pending |
 
 **Coverage:**
 - v1.9 requirements: 13 total
-- Mapped to phases: 0
-- Unmapped: 13 ⚠️
+- Mapped to phases: 13
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-04-10*
-*Last updated: 2026-04-10 after initial definition*
+*Last updated: 2026-04-10 after roadmap creation*
