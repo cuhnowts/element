@@ -14,11 +14,12 @@ import { useHubChatStream } from "@/hooks/useHubChatStream";
 import { usePluginTools } from "@/hooks/usePluginTools";
 import { ACTION_REGISTRY, getToolDefinitions } from "@/lib/actionRegistry";
 import { getPluginToolDefinitions } from "@/lib/pluginToolRegistry";
-import { buildSystemPrompt } from "./buildSystemPrompt";
 import { hubChatSend, hubChatStop } from "@/lib/tauri-commands";
+import { useBriefingStore } from "@/stores/useBriefingStore";
 import { useHubChatStore } from "@/stores/useHubChatStore";
 import { ActionConfirmCard } from "./ActionConfirmCard";
 import { ActionResultCard } from "./ActionResultCard";
+import { buildSystemPrompt } from "./buildSystemPrompt";
 import { ScheduleChangeCard } from "./ScheduleChangeCard";
 
 /** Parse a SCHEDULE_CHANGE JSON block from bot response */
@@ -107,12 +108,25 @@ export function HubChat() {
   const addUserMessage = useHubChatStore((s) => s.addUserMessage);
   const startStreaming = useHubChatStore((s) => s.startStreaming);
 
+  const pendingInput = useHubChatStore((s) => s.pendingInput);
+  const setPendingInput = useHubChatStore((s) => s.setPendingInput);
+  const hasBriefing = useBriefingStore((s) => s.briefingData !== null);
+
   const [inputValue, setInputValue] = useState("");
   const [manifest, setManifest] = useState("");
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [actionResults, setActionResults] = useState<ActionResult[]>([]);
   const [confirmResolved, setConfirmResolved] = useState<"approved" | "rejected" | null>(null);
   const [scheduleChanges, setScheduleChanges] = useState<ScheduleChangeProposal[]>([]);
+
+  // Sync pendingInput from store to local input (D-09: chip/prompt injection)
+  useEffect(() => {
+    if (pendingInput) {
+      setInputValue(pendingInput);
+      setPendingInput("");
+      inputRef.current?.focus();
+    }
+  }, [pendingInput, setPendingInput]);
 
   // Fetch manifest on mount for system prompt context
   useEffect(() => {
@@ -199,9 +213,10 @@ export function HubChat() {
       try {
         const freshPluginTools = await getPluginToolDefinitions();
         const allTools = [...getToolDefinitions(), ...getPluginToolDefs()];
+        const briefingData = useBriefingStore.getState().briefingData;
         await hubChatSend(
           chatMessages,
-          buildSystemPrompt(manifest, ACTION_REGISTRY, freshPluginTools),
+          buildSystemPrompt(manifest, ACTION_REGISTRY, freshPluginTools, briefingData),
           allTools,
         );
       } catch (err) {
@@ -396,9 +411,11 @@ export function HubChat() {
       // Fetch plugin tools fresh to avoid stale state from async hook loading
       const freshPluginTools = await getPluginToolDefinitions();
       const allTools = [...getToolDefinitions(), ...getPluginToolDefs()];
+      // Read briefingData at send time (not mount time) per D-05
+      const briefingData = useBriefingStore.getState().briefingData;
       await hubChatSend(
         chatMessages,
-        buildSystemPrompt(manifest, ACTION_REGISTRY, freshPluginTools),
+        buildSystemPrompt(manifest, ACTION_REGISTRY, freshPluginTools, briefingData),
         allTools,
       );
     } catch (err) {
@@ -529,7 +546,9 @@ export function HubChat() {
                 ? pendingAction
                   ? "Approve or reject the action above..."
                   : "Thinking..."
-                : "Ask Element anything..."
+                : hasBriefing
+                  ? "Ask about your day, push back on recommendations..."
+                  : "Ask Element anything..."
             }
             disabled={isInputDisabled}
             className="flex-1"

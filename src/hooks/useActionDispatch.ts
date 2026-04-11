@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useCallback } from "react";
 import { getAction, isDestructive } from "@/lib/actionRegistry";
 import { useStore } from "@/stores";
+import { useBriefingStore } from "@/stores/useBriefingStore";
 
 export interface DispatchResult {
   success: boolean;
@@ -35,6 +36,9 @@ export function useActionDispatch() {
         store.loadStandaloneTasks();
         store.loadProjects();
         store.loadThemes();
+        // Per D-08: refresh briefing data from backend cache after schedule mutation
+        // Lightweight re-query, not a full LLM re-briefing call
+        await useBriefingStore.getState().refreshBriefingData();
         return { success: true, data: result };
       } catch (err) {
         return { success: false, error: String(err) };

@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useBriefingStore } from "@/stores/useBriefingStore";
+import { useHubChatStore } from "@/stores/useHubChatStore";
 import type { BriefingJSON } from "@/types/briefing";
 
 // Mock tauri invoke
@@ -27,20 +28,15 @@ vi.mock("../CatchUpBanner", () => ({
   CatchUpBanner: () => <div data-testid="catch-up-banner" />,
 }));
 
-// Mock the new wave-2 components to render identifiable markers
-vi.mock("../CarryoverSection", () => ({
-  CarryoverSection: ({ items }: { items: unknown[] | undefined }) =>
-    items && items.length > 0 ? <div data-testid="carryover-section">Carried Over</div> : null,
+// Mock the Plan 02 components to render identifiable markers
+vi.mock("../PinnedBriefingCard", () => ({
+  PinnedBriefingCard: ({ briefingData }: { briefingData: BriefingJSON }) => (
+    <div data-testid="pinned-briefing-card">{briefingData.summary}</div>
+  ),
 }));
-vi.mock("../GoalSummaryDashboard", () => ({
-  GoalSummaryDashboard: ({ goals }: { goals: unknown[] }) =>
-    goals.length > 0 ? <div data-testid="goal-summary-dashboard">Your Goals</div> : null,
-}));
-vi.mock("../DeadlineRiskBanner", () => ({
-  DeadlineRiskBanner: ({ conflicts }: { conflicts: unknown[] | undefined }) =>
-    conflicts && conflicts.length > 0 ? (
-      <div data-testid="deadline-risk-banner">Deadline Risk</div>
-    ) : null,
+vi.mock("../SuggestedPrompts", () => ({
+  SuggestedPrompts: ({ hasMessages }: { briefingData: BriefingJSON; hasMessages: boolean }) =>
+    hasMessages ? null : <div data-testid="suggested-prompts">Suggested Prompts</div>,
 }));
 
 // Import after mocks
@@ -76,12 +72,8 @@ const fullBriefingData: BriefingJSON = {
       daysRemaining: 10,
     },
   ],
-  carryover: [
-    { taskTitle: "Fix login bug", goalName: "Ship v2.0" },
-  ],
-  conflicts: [
-    { goalName: "Ship v2.0", hoursNeeded: 20, hoursAvailable: 8 },
-  ],
+  carryover: [{ taskTitle: "Fix login bug", goalName: "Ship v2.0" }],
+  conflicts: [{ goalName: "Ship v2.0", hoursNeeded: 20, hoursAvailable: 8 }],
   timeContext: {
     meetingCount: 3,
     availableHours: 5,
@@ -90,97 +82,175 @@ const fullBriefingData: BriefingJSON = {
 };
 
 describe("HubCenterPanel", () => {
-  // BRIEF-01: No auto-fire on hub load
-  describe("initial load", () => {
-    it.todo("renders greeting and action chips without triggering briefing generation");
-    it.todo("does not call invoke('generate_briefing') on mount");
-    it.todo("shows contextual summary from generate_context_summary invoke");
+  beforeEach(() => {
+    // Reset stores to initial state before each test
+    useBriefingStore.setState({
+      briefingData: null,
+      briefingStatus: "idle",
+      briefingError: null,
+      contextSummary: null,
+      lastRefreshedAt: null,
+      isCollapsed: false,
+    });
+    useHubChatStore.setState({
+      messages: [],
+      isStreaming: false,
+      streamingContent: "",
+      error: null,
+      lastUserMessage: null,
+      pendingInput: "",
+    });
   });
 
-  // BRIEF-04: Briefing + chat consolidated
-  describe("unified interface", () => {
-    it.todo("renders BriefingGreeting, ActionChipBar, and HubChat in single scrollable view");
-    it.todo("renders briefing cards inline above chat messages when briefing data exists");
-    it.todo("preserves chat messages when briefing is regenerated");
-  });
-
-  describe("briefing generation", () => {
-    it.todo("calls requestBriefing and invoke on Run Daily Briefing click");
-    it.todo("shows skeleton cards when briefingStatus is loading");
-    it.todo("shows error message when briefingStatus is error");
-  });
-
-  describe("back to top", () => {
-    it.todo("shows back-to-top button when scrolled past threshold");
-    it.todo("scrolls to top on button click");
-  });
-
-  describe("goal-oriented layout (Phase 49)", () => {
-    it("renders sections in correct order when all data present", () => {
-      // Set briefing data in the store
+  describe("pinned briefing card (Phase 50)", () => {
+    it("renders PinnedBriefingCard when briefingData is set", () => {
       useBriefingStore.setState({
         briefingData: fullBriefingData,
         briefingStatus: "complete",
+        lastRefreshedAt: Date.now(),
+      });
+
+      render(<HubCenterPanel />);
+
+      expect(screen.getByTestId("pinned-briefing-card")).toBeInTheDocument();
+      expect(screen.getByText("Today you have 3 projects to focus on.")).toBeInTheDocument();
+    });
+
+    it("does not render PinnedBriefingCard when briefingData is null", () => {
+      useBriefingStore.setState({
+        briefingData: null,
+        briefingStatus: "idle",
+      });
+
+      render(<HubCenterPanel />);
+
+      expect(screen.queryByTestId("pinned-briefing-card")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("suggested prompts (Phase 50)", () => {
+    it("renders SuggestedPrompts when briefingData exists and messages is empty", () => {
+      useBriefingStore.setState({
+        briefingData: fullBriefingData,
+        briefingStatus: "complete",
+        lastRefreshedAt: Date.now(),
+      });
+      useHubChatStore.setState({ messages: [] });
+
+      render(<HubCenterPanel />);
+
+      expect(screen.getByTestId("suggested-prompts")).toBeInTheDocument();
+    });
+
+    it("does not render SuggestedPrompts when messages exist", () => {
+      useBriefingStore.setState({
+        briefingData: fullBriefingData,
+        briefingStatus: "complete",
+        lastRefreshedAt: Date.now(),
+      });
+      useHubChatStore.setState({
+        messages: [
+          {
+            id: "m-1",
+            role: "user",
+            content: "Hello",
+            timestamp: Date.now(),
+          },
+        ],
+      });
+
+      render(<HubCenterPanel />);
+
+      expect(screen.queryByTestId("suggested-prompts")).not.toBeInTheDocument();
+    });
+
+    it("does not render SuggestedPrompts when briefingData is null", () => {
+      useBriefingStore.setState({
+        briefingData: null,
+        briefingStatus: "idle",
+      });
+
+      render(<HubCenterPanel />);
+
+      expect(screen.queryByTestId("suggested-prompts")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("auto-generate on first visit (Phase 50)", () => {
+    it("triggers briefing generation when lastRefreshedAt is null", async () => {
+      const requestBriefing = vi.fn();
+      useBriefingStore.setState({
+        briefingStatus: "idle",
+        lastRefreshedAt: null,
+        requestBriefing,
+      });
+
+      render(<HubCenterPanel />);
+
+      // The auto-generate effect calls onRunBriefing which calls requestBriefing
+      expect(requestBriefing).toHaveBeenCalled();
+    });
+
+    it("does not trigger generation when already refreshed today", () => {
+      const requestBriefing = vi.fn();
+      useBriefingStore.setState({
+        briefingStatus: "complete",
+        lastRefreshedAt: Date.now(), // refreshed just now
+        requestBriefing,
+      });
+
+      render(<HubCenterPanel />);
+
+      expect(requestBriefing).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("loading and error states", () => {
+    it("shows skeleton cards when briefingStatus is loading and no data", () => {
+      useBriefingStore.setState({
+        briefingData: null,
+        briefingStatus: "loading",
       });
 
       const { container } = render(<HubCenterPanel />);
 
-      // Check all sections are present
-      expect(screen.getByTestId("carryover-section")).toBeInTheDocument();
-      expect(screen.getByTestId("goal-summary-dashboard")).toBeInTheDocument();
-      expect(screen.getByTestId("deadline-risk-banner")).toBeInTheDocument();
-      expect(screen.getByText("Today's Overview")).toBeInTheDocument();
-      expect(screen.getByText("Element")).toBeInTheDocument();
-      expect(screen.getByText("Other Projects")).toBeInTheDocument();
-
-      // Verify order using DOM position
-      const briefingRegion = container.querySelector('[aria-label="Daily briefing"]');
-      const html = briefingRegion?.innerHTML ?? "";
-      const carryoverPos = html.indexOf("Carried Over");
-      const goalsPos = html.indexOf("Your Goals");
-      const riskPos = html.indexOf("Deadline Risk");
-      const overviewPos = html.indexOf("Today's Overview");
-      const otherPos = html.indexOf("Other Projects");
-
-      expect(carryoverPos).toBeLessThan(goalsPos);
-      expect(goalsPos).toBeLessThan(riskPos);
-      expect(riskPos).toBeLessThan(overviewPos);
-      expect(overviewPos).toBeLessThan(otherPos);
+      const skeletons = container.querySelectorAll(".animate-pulse");
+      expect(skeletons.length).toBe(3);
     });
 
-    it("separates projects with goals from those without", () => {
+    it("does not show skeleton when loading but briefingData exists", () => {
       useBriefingStore.setState({
         briefingData: fullBriefingData,
-        briefingStatus: "complete",
+        briefingStatus: "loading",
+        lastRefreshedAt: Date.now(),
       });
 
-      render(<HubCenterPanel />);
+      const { container } = render(<HubCenterPanel />);
 
-      // Element has a goal, so it renders as a full card with aria-label
-      expect(screen.getByLabelText("Element briefing")).toBeInTheDocument();
-
-      // Side Project has no goal, so it appears in the "Other Projects" compact list
-      const otherSection = screen.getByText("Other Projects").parentElement;
-      expect(otherSection?.textContent).toContain("Side Project");
+      const skeletons = container.querySelectorAll(".animate-pulse");
+      expect(skeletons.length).toBe(0);
     });
 
-    it("does not render Other Projects section when all projects have goals", () => {
-      const allGoals: BriefingJSON = {
-        ...fullBriefingData,
-        projects: fullBriefingData.projects.map((p) => ({
-          ...p,
-          goalName: "Some Goal",
-          goalProgressPercent: 50,
-        })),
-      };
+    it("shows error message when briefingStatus is error", () => {
       useBriefingStore.setState({
-        briefingData: allGoals,
-        briefingStatus: "complete",
+        briefingData: null,
+        briefingStatus: "error",
+        briefingError: "AI provider not configured",
       });
 
       render(<HubCenterPanel />);
 
-      expect(screen.queryByText("Other Projects")).not.toBeInTheDocument();
+      expect(screen.getByText("AI provider not configured")).toBeInTheDocument();
+    });
+  });
+
+  describe("layout structure", () => {
+    it("renders BriefingGreeting, ActionChipBar, and HubChat", () => {
+      render(<HubCenterPanel />);
+
+      expect(screen.getByTestId("briefing-greeting")).toBeInTheDocument();
+      expect(screen.getByTestId("action-chip-bar")).toBeInTheDocument();
+      expect(screen.getByTestId("hub-chat")).toBeInTheDocument();
     });
   });
 });

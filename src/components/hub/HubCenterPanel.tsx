@@ -5,16 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useBriefingStream } from "@/hooks/useBriefingStream";
 import { useStore } from "@/stores";
-import { EMPTY_GOALS, useBriefingStore } from "@/stores/useBriefingStore";
+import { useBriefingStore } from "@/stores/useBriefingStore";
+import { useHubChatStore } from "@/stores/useHubChatStore";
 import { ActionChipBar } from "./ActionChipBar";
 import { BriefingGreeting } from "./BriefingGreeting";
-import { BriefingProjectCard } from "./BriefingProjectCard";
-import { BriefingSummaryCard } from "./BriefingSummaryCard";
-import { CarryoverSection } from "./CarryoverSection";
 import { CatchUpBanner } from "./CatchUpBanner";
-import { DeadlineRiskBanner } from "./DeadlineRiskBanner";
-import { GoalSummaryDashboard } from "./GoalSummaryDashboard";
 import { HubChat } from "./HubChat";
+import { PinnedBriefingCard } from "./PinnedBriefingCard";
+import { SuggestedPrompts } from "./SuggestedPrompts";
 
 export function HubCenterPanel() {
   // Wire up briefing event listeners
@@ -27,31 +25,16 @@ export function HubCenterPanel() {
   const contextSummary = useBriefingStore((s) => s.contextSummary);
   const requestBriefing = useBriefingStore((s) => s.requestBriefing);
   const setContextSummary = useBriefingStore((s) => s.setContextSummary);
+  const lastRefreshedAt = useBriefingStore((s) => s.lastRefreshedAt);
+  const isCollapsed = useBriefingStore((s) => s.isCollapsed);
+
+  const messages = useHubChatStore((s) => s.messages);
 
   const selectProject = useStore((s) => s.selectProject);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const prevMessageCountRef = useRef(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
-
-  // Fetch contextual summary on mount (template-based, no LLM call)
-  useEffect(() => {
-    invoke<string>("generate_context_summary")
-      .then((summary) => setContextSummary(summary))
-      .catch(() => {
-        // Context summary is non-critical; fail silently
-      });
-  }, [setContextSummary]);
-
-  // Scroll listener for back-to-top button
-  useEffect(() => {
-    const scrollEl = scrollRef.current;
-    if (!scrollEl) return;
-    const handleScroll = () => {
-      setShowBackToTop(scrollEl.scrollTop > 200);
-    };
-    scrollEl.addEventListener("scroll", handleScroll);
-    return () => scrollEl.removeEventListener("scroll", handleScroll);
-  }, []);
 
   const onRunBriefing = useCallback(async () => {
     requestBriefing();
@@ -80,6 +63,45 @@ export function HubCenterPanel() {
     [selectProject],
   );
 
+  // Fetch contextual summary on mount (template-based, no LLM call)
+  useEffect(() => {
+    invoke<string>("generate_context_summary")
+      .then((summary) => setContextSummary(summary))
+      .catch(() => {
+        // Context summary is non-critical; fail silently
+      });
+  }, [setContextSummary]);
+
+  // Auto-generate briefing on first visit of the day (D-02)
+  useEffect(() => {
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const needsRefresh = !lastRefreshedAt || lastRefreshedAt < todayStart.getTime();
+    const isIdle = briefingStatus === "idle" || briefingStatus === "complete";
+    if (needsRefresh && isIdle) {
+      onRunBriefing();
+    }
+  }, [lastRefreshedAt, briefingStatus, onRunBriefing]);
+
+  // Auto-collapse briefing after first user message (UI spec auto-collapse rule)
+  useEffect(() => {
+    if (prevMessageCountRef.current === 0 && messages.length > 0 && !isCollapsed) {
+      useBriefingStore.getState().toggleCollapse();
+    }
+    prevMessageCountRef.current = messages.length;
+  }, [messages.length, isCollapsed]);
+
+  // Scroll listener for back-to-top button
+  useEffect(() => {
+    const scrollEl = scrollRef.current;
+    if (!scrollEl) return;
+    const handleScroll = () => {
+      setShowBackToTop(scrollEl.scrollTop > 200);
+    };
+    scrollEl.addEventListener("scroll", handleScroll);
+    return () => scrollEl.removeEventListener("scroll", handleScroll);
+  }, []);
+
   const scrollToTop = () => {
     scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -104,8 +126,8 @@ export function HubCenterPanel() {
         {/* Briefing region */}
         {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria prop for custom component state */}
         <div aria-label="Daily briefing" aria-live="polite">
-          {/* Loading skeleton */}
-          {briefingStatus === "loading" && (
+          {/* Loading skeleton -- only when loading and no data yet */}
+          {briefingStatus === "loading" && !briefingData && (
             <div className="flex flex-col gap-4">
               {[1, 2, 3].map((i) => (
                 <Card key={i} className="animate-pulse">
@@ -119,59 +141,14 @@ export function HubCenterPanel() {
             </div>
           )}
 
-          {/* Briefing cards */}
+          {/* Pinned briefing card */}
           {briefingData && (
-            <div className="flex flex-col gap-6">
-              {/* 1. Carried Over section (D-05) -- at the very top, before everything */}
-              <CarryoverSection items={briefingData.carryover} />
-
-              {/* 2. Goal Summary Dashboard (D-01, D-02) -- replaces BriefingSummaryCard as primary */}
-              <GoalSummaryDashboard
-                goals={briefingData.goals ?? EMPTY_GOALS}
-                timeContext={briefingData.timeContext}
-              />
-
-              {/* 3. Deadline Risk Banner (D-07, D-08) -- conditional */}
-              <DeadlineRiskBanner conflicts={briefingData.conflicts} />
-
-              {/* 4. LLM Summary prose */}
-              <BriefingSummaryCard summary={briefingData.summary} />
-
-              {/* 5. Project cards with goals (D-03) -- sorted by priority, goals first */}
-              {briefingData.projects
-                .filter((p) => p.goalName)
-                .map((project, i) => (
-                  <BriefingProjectCard
-                    key={project.projectId ?? `goal-${i}`}
-                    project={project}
-                    onNavigate={handleProjectNavigate}
-                  />
-                ))}
-
-              {/* 6. Other Projects -- compact treatment for projects without goals (D-04) */}
-              {briefingData.projects.some((p) => !p.goalName) && (
-                <div>
-                  <h3 className="mb-2 text-sm font-semibold text-muted-foreground">
-                    Other Projects
-                  </h3>
-                  <ul className="space-y-1">
-                    {briefingData.projects
-                      .filter((p) => !p.goalName)
-                      .map((project, i) => (
-                        <li
-                          key={project.projectId ?? `other-${i}`}
-                          className="cursor-pointer text-sm text-muted-foreground hover:text-foreground"
-                          onClick={() =>
-                            project.projectId && handleProjectNavigate(project.projectId)
-                          }
-                        >
-                          {project.name}
-                        </li>
-                      ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+            <PinnedBriefingCard
+              briefingData={briefingData}
+              onRunBriefing={onRunBriefing}
+              isGenerating={isGenerating}
+              onNavigate={handleProjectNavigate}
+            />
           )}
 
           {/* Error state */}
@@ -183,8 +160,13 @@ export function HubCenterPanel() {
           )}
         </div>
 
+        {/* Suggested prompts */}
+        {briefingData && (
+          <SuggestedPrompts briefingData={briefingData} hasMessages={messages.length > 0} />
+        )}
+
         {/* Chat below briefing */}
-        <div className={briefingData ? "mt-6" : ""}>
+        <div className={briefingData ? "mt-4" : ""}>
           <HubChat />
         </div>
       </div>
