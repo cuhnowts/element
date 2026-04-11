@@ -61,6 +61,10 @@ v1.8 Phase 43 complete: Hub Chat Wiki Integration — plugin tool registry (plug
 
 v1.8 Phase 46 complete: Bug Fixes — TaskDetail.tsx black screen crash fixed (error recovery on loadTaskDetail/fetchExecutionHistory, null coalescing on description/context, optional chaining on tags), CalendarAccounts and PhaseRow modal overlays now dismissable via Escape key (useRef + useEffect auto-focus + tabIndex on backdrop div).
 
+v1.9 Phase 47 complete: Goal Model Foundation — goal_deadline DB column with Tauri commands, progress computation (findActivePhase, computeActivePhaseProgress excluding skipped tasks), DeadlineChip with calendar popover and 3-tier urgency coloring, GoalHeroCard progress bar, GoalsTree percentage/deadline/sorting/active badge, catch-up flow (CatchUpBanner + CatchUpDialog with per-task and bulk skip/reschedule/keep actions).
+
+v1.9 Phase 48 complete: Simplified Project View — projectDetailUtils.ts pure functions (findActivePhase, sortTasksForFlatList, deadlineDisplay), shared StatusIcon component, GoalHeroCard enhanced with progress bar + fraction label + deadline urgency, FlatTaskList with SimplifiedTaskRow showing active phase tasks in priority order, ProjectDetail restructured to goal-first default view with Technical Details accordion hiding phases.
+
 ## Requirements
 
 ### Validated
@@ -117,8 +121,8 @@ v1.8 Phase 46 complete: Bug Fixes — TaskDetail.tsx black screen crash fixed (e
 
 ### Active
 
-- [ ] Goal-first project model: each project has one active goal with deadline, goals = milestones with user-friendly presentation
-- [ ] Simplified project view: hide GSD phase internals, show goal + progress bar + plain-language tasks
+- [x] Goal-first project model: each project has one active goal with deadline, goals = milestones with user-friendly presentation — Validated in Phase 47
+- [x] Simplified project view: hide GSD phase internals, show goal + progress bar + plain-language tasks — Validated in Phase 48
 - [ ] Smart execution routing: AI picks quick/medium/GSD based on goal complexity
 - [ ] Improved daily briefing: oriented around goals, available time, and unfinished work
 - [ ] Meeting-aware scheduling: factor real calendar load into task prioritization
@@ -223,4 +227,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-10 — Milestone v1.9 started*
+*Last updated: 2026-04-11 — Phase 48 complete (simplified project view)*
