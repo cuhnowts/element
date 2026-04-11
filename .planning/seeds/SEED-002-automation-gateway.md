@@ -7,13 +7,13 @@ trigger_when: automation/integration work, plugin hosting, external service conn
 scope: Large
 ---
 
-# SEED-002: Automation Gateway — OpenClaw or self-hosted harness for external services
+# SEED-002: Automation Gateway — OpenClaw integration or self-hosted harness for external services
 
 ## Why This Matters
 
 Element currently builds direct integrations for each external service (Google Calendar OAuth, Outlook OAuth, etc.). Each new service means more OAuth flows, more API-specific code, more maintenance. A gateway pattern — one integration layer that wraps N services — would let Element talk to a single harness instead of managing each connection directly.
 
-OpenClaw (or something like it) could serve as this harness: a self-hosted automation gateway that manages calendars, email, and other services. Element plugins would connect through the gateway rather than implementing direct API integrations. This aligns with local-first data philosophy — users host their own gateway, keeping control.
+OpenClaw is an open-source AI assistant harness — a persistent local daemon (WebSocket control plane) with skills/plugins for external service integration, community registry (ClawHub), and self-hosted architecture. Element could connect to OpenClaw's Gateway as an optional integration layer, gaining access to its ecosystem of service skills (100+) without maintaining each adapter. Alternatively, build a custom lightweight gateway in Rust. Either way, the goal is: Element talks to one automation layer, not N direct integrations.
 
 ## When to Surface
 
