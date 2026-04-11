@@ -1,4 +1,4 @@
-export type TaskStatus = "pending" | "in-progress" | "complete" | "blocked";
+export type TaskStatus = "pending" | "in-progress" | "complete" | "blocked" | "skipped";
 export type TaskPriority = "urgent" | "high" | "medium" | "low";
 
 export interface Project {
@@ -6,6 +6,7 @@ export interface Project {
   name: string;
   description: string;
   goal: string;
+  goalDeadline: string | null;
   directoryPath: string | null;
   themeId: string | null;
   planningTier: string | null;

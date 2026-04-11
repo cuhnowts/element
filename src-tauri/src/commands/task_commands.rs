@@ -201,6 +201,14 @@ pub async fn list_tags(
 }
 
 #[tauri::command]
+pub async fn list_overdue_stale_tasks(
+    state: State<'_, std::sync::Arc<std::sync::Mutex<Database>>>,
+) -> Result<Vec<(Task, String)>, String> {
+    let db = state.lock().map_err(|e| e.to_string())?;
+    db.list_overdue_stale_tasks().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 pub async fn list_standalone_tasks(
     state: State<'_, std::sync::Arc<std::sync::Mutex<Database>>>,
 ) -> Result<Vec<Task>, String> {

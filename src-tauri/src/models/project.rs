@@ -9,6 +9,7 @@ pub struct Project {
     pub name: String,
     pub description: String,
     pub goal: String,
+    pub goal_deadline: Option<String>,
     pub directory_path: Option<String>,
     pub theme_id: Option<String>,
     pub planning_tier: Option<String>,
@@ -39,6 +40,7 @@ impl Database {
             name: input.name,
             description,
             goal: String::new(),
+            goal_deadline: None,
             directory_path: None,
             theme_id: None,
             planning_tier: None,
@@ -50,7 +52,7 @@ impl Database {
     pub fn list_projects(&self) -> Result<Vec<Project>, rusqlite::Error> {
         let mut stmt = self
             .conn()
-            .prepare("SELECT id, name, description, goal, directory_path, theme_id, planning_tier, created_at, updated_at FROM projects ORDER BY created_at DESC")?;
+            .prepare("SELECT id, name, description, goal, goal_deadline, directory_path, theme_id, planning_tier, created_at, updated_at FROM projects ORDER BY created_at DESC")?;
 
         let projects = stmt.query_map([], |row| {
             Ok(Project {
@@ -58,11 +60,12 @@ impl Database {
                 name: row.get(1)?,
                 description: row.get(2)?,
                 goal: row.get(3)?,
-                directory_path: row.get(4)?,
-                theme_id: row.get(5)?,
-                planning_tier: row.get(6)?,
-                created_at: row.get(7)?,
-                updated_at: row.get(8)?,
+                goal_deadline: row.get(4)?,
+                directory_path: row.get(5)?,
+                theme_id: row.get(6)?,
+                planning_tier: row.get(7)?,
+                created_at: row.get(8)?,
+                updated_at: row.get(9)?,
             })
         })?;
 
@@ -71,7 +74,7 @@ impl Database {
 
     pub fn get_project(&self, id: &str) -> Result<Project, rusqlite::Error> {
         self.conn().query_row(
-            "SELECT id, name, description, goal, directory_path, theme_id, planning_tier, created_at, updated_at FROM projects WHERE id = ?1",
+            "SELECT id, name, description, goal, goal_deadline, directory_path, theme_id, planning_tier, created_at, updated_at FROM projects WHERE id = ?1",
             rusqlite::params![id],
             |row| {
                 Ok(Project {
@@ -79,11 +82,12 @@ impl Database {
                     name: row.get(1)?,
                     description: row.get(2)?,
                     goal: row.get(3)?,
-                    directory_path: row.get(4)?,
-                    theme_id: row.get(5)?,
-                    planning_tier: row.get(6)?,
-                    created_at: row.get(7)?,
-                    updated_at: row.get(8)?,
+                    goal_deadline: row.get(4)?,
+                    directory_path: row.get(5)?,
+                    theme_id: row.get(6)?,
+                    planning_tier: row.get(7)?,
+                    created_at: row.get(8)?,
+                    updated_at: row.get(9)?,
                 })
             },
         )
@@ -166,6 +170,19 @@ impl Database {
         self.conn().execute(
             "UPDATE projects SET goal = ?1, updated_at = ?2 WHERE id = ?3",
             rusqlite::params![goal, now, id],
+        )?;
+        self.get_project(id)
+    }
+
+    pub fn update_project_goal_deadline(
+        &self,
+        id: &str,
+        goal_deadline: Option<&str>,
+    ) -> Result<Project, rusqlite::Error> {
+        let now = chrono::Utc::now().to_rfc3339();
+        self.conn().execute(
+            "UPDATE projects SET goal_deadline = ?1, updated_at = ?2 WHERE id = ?3",
+            rusqlite::params![goal_deadline, now, id],
         )?;
         self.get_project(id)
     }
@@ -284,6 +301,7 @@ mod tests {
             name: "Test".into(),
             description: "".into(),
             goal: String::new(),
+            goal_deadline: None,
             directory_path: Some("/tmp/test".into()),
             theme_id: None,
             planning_tier: None,

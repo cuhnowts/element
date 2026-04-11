@@ -69,6 +69,22 @@ pub async fn update_project_goal(
 }
 
 #[tauri::command]
+pub async fn update_project_goal_deadline(
+    app: AppHandle,
+    state: State<'_, std::sync::Arc<std::sync::Mutex<Database>>>,
+    project_id: String,
+    goal_deadline: Option<String>,
+) -> Result<Project, String> {
+    let db = state.lock().map_err(|e| e.to_string())?;
+    let project = db
+        .update_project_goal_deadline(&project_id, goal_deadline.as_deref())
+        .map_err(|e| e.to_string())?;
+    app.emit("project-updated", &project)
+        .map_err(|e| e.to_string())?;
+    Ok(project)
+}
+
+#[tauri::command]
 pub async fn delete_project(
     app: AppHandle,
     state: State<'_, std::sync::Arc<std::sync::Mutex<Database>>>,
