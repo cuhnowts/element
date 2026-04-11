@@ -4,6 +4,7 @@
  */
 import type { ActionDefinition } from "@/lib/actionRegistry";
 import type { PluginToolDefinition } from "@/lib/pluginToolRegistry";
+import type { BriefingJSON } from "@/types/briefing";
 
 const SYSTEM_PREAMBLE = `You are Element — a desktop project management app's built-in orchestrator.
 You ARE the app. When the user talks to you, they are talking to Element itself.
@@ -149,17 +150,37 @@ export function formatToolsSection(
   return lines.join("\n");
 }
 
+function formatBriefingContext(data: BriefingJSON): string {
+  return `
+## Today's Briefing Context
+
+The user has received their daily briefing. Below is the structured data. Use this to make specific, informed recommendations. Reference project names and deadlines precisely.
+
+Summary: ${data.summary}
+
+Projects:
+${data.projects.map(p => `- ${p.name} [${p.tags.join(', ')}]
+  Blockers: ${p.blockers.length ? p.blockers.join('; ') : 'none'}
+  Deadlines: ${p.deadlines.length ? p.deadlines.join('; ') : 'none'}
+  Wins: ${p.wins.length ? p.wins.join('; ') : 'none'}`).join('\n')}
+
+**Tone:** Be a proactive executive assistant. State priorities directly. Make specific recommendations. Don't hedge or be chatty.`;
+}
+
 export function buildSystemPrompt(
   manifest: string,
   builtinActions: ActionDefinition[],
   pluginTools: PluginToolDefinition[],
+  briefingData?: BriefingJSON | null,
 ): string {
   const toolsSection = formatToolsSection(builtinActions, pluginTools);
+  const briefingSection = briefingData ? formatBriefingContext(briefingData) : '';
   return `${SYSTEM_PREAMBLE}
 
 ## Current Project Status
 
 ${manifest || "(No projects yet)"}
+${briefingSection}
 
 ## Taking Actions
 
