@@ -180,7 +180,7 @@ Card (p-4)
   Header row (flex justify-between items-center):
     Left:  "Your Goals" (text-sm font-semibold)
     Right: "3 meetings today - ~4.5 hrs available" (text-xs text-muted-foreground)
-  Goal rows (mt-3, space-y-2):
+  Goal rows (mt-2, space-y-2):
     Each GoalSummaryRow:
       [Goal name (text-sm, flex-1, truncate)]
       [Progress bar (w-24, h-1)]
