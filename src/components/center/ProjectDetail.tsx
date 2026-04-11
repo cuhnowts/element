@@ -420,8 +420,7 @@ export function ProjectDetail() {
         projectId={project.id}
         goal={project.goal}
         goalDeadline={project.goalDeadline}
-        phases={phases}
-        tasks={tasks}
+        progress={{ complete, total }}
       />
 
       {/* 3. Workspace Button Row (D-05, D-06, PROJ-03) */}

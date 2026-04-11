@@ -1,30 +1,27 @@
 import { Pencil, Target } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { DeadlineChip } from "@/components/shared/DeadlineChip";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { DeadlineChip } from "@/components/shared/DeadlineChip";
-import { ProgressBar } from "@/components/shared/ProgressBar";
-import { computeActivePhaseProgress } from "@/lib/progress";
 import { api } from "@/lib/tauri";
-import type { Phase, Task } from "@/lib/types";
 import { useStore } from "@/stores";
+import { deadlineDisplay, type UrgencyTier } from "./projectDetailUtils";
+
+const URGENCY_CLASSES: Record<UrgencyTier, string> = {
+  normal: "text-muted-foreground",
+  "due-soon": "text-amber-500",
+  overdue: "text-destructive-foreground",
+};
 
 interface GoalHeroCardProps {
   projectId: string;
   goal: string;
   goalDeadline: string | null;
-  phases: Phase[];
-  tasks: Task[];
+  progress: { complete: number; total: number };
 }
 
-export function GoalHeroCard({
-  projectId,
-  goal,
-  goalDeadline,
-  phases,
-  tasks,
-}: GoalHeroCardProps) {
+export function GoalHeroCard({ projectId, goal, goalDeadline, progress }: GoalHeroCardProps) {
   const [localGoal, setLocalGoal] = useState(goal);
   const [isEditing, setIsEditing] = useState(false);
   const goalTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -77,10 +74,7 @@ export function GoalHeroCard({
     setIsEditing(true);
   };
 
-  const { percent } = useMemo(
-    () => computeActivePhaseProgress(phases, tasks),
-    [phases, tasks],
-  );
+  const dl = useMemo(() => deadlineDisplay(goalDeadline), [goalDeadline]);
 
   const isEmpty = !localGoal;
 
@@ -112,10 +106,7 @@ export function GoalHeroCard({
           <span className="flex-1 text-base text-foreground">{localGoal}</span>
         )}
 
-        <DeadlineChip
-          deadline={goalDeadline}
-          onDeadlineChange={handleDeadlineChange}
-        />
+        <DeadlineChip deadline={goalDeadline} onDeadlineChange={handleDeadlineChange} />
 
         {!isEditing && (
           <Button
@@ -129,8 +120,26 @@ export function GoalHeroCard({
           </Button>
         )}
       </div>
-      <div className="mt-2">
-        <ProgressBar value={percent} />
+      <div
+        role="progressbar"
+        aria-valuenow={progress.complete}
+        aria-valuemin={0}
+        aria-valuemax={progress.total}
+        aria-label="Goal progress"
+        className="mt-3 h-1 w-full rounded-full bg-secondary"
+      >
+        <div
+          className="h-full rounded-full bg-primary transition-all"
+          style={{
+            width: progress.total > 0 ? `${(progress.complete / progress.total) * 100}%` : "0%",
+          }}
+        />
+      </div>
+      <div className="mt-2 flex items-center justify-between text-sm">
+        <span className="font-semibold">
+          {progress.complete}/{progress.total} tasks
+        </span>
+        {dl && <span className={URGENCY_CLASSES[dl.urgency]}>{dl.text}</span>}
       </div>
     </Card>
   );
