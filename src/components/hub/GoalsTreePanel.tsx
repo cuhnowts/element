@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+import { getDeadlineUrgency } from "@/lib/date-utils";
 import { api } from "@/lib/tauri";
 import type { Phase, Task } from "@/lib/types";
 import { useStore } from "@/stores";
@@ -13,8 +14,29 @@ export function GoalsTreePanel() {
   const [taskMap, setTaskMap] = useState<Map<string, Task[]>>(new Map());
   const [loading, setLoading] = useState(true);
 
-  // Stable project IDs string for dependency tracking
-  const _projectIds = useMemo(() => projects.map((p) => p.id).join(","), [projects]);
+  // Sort projects by deadline urgency (D-16): overdue first, no-deadline last
+  const sortedProjects = useMemo(() => {
+    const urgencyOrder: Record<string, number> = {
+      overdue: 0,
+      "due-soon": 1,
+      normal: 2,
+    };
+
+    return [...projects].sort((a, b) => {
+      // Projects without deadlines go to the bottom (D-16)
+      if (!a.goalDeadline && !b.goalDeadline) return 0;
+      if (!a.goalDeadline) return 1;
+      if (!b.goalDeadline) return -1;
+
+      const urgencyA = urgencyOrder[getDeadlineUrgency(a.goalDeadline)] ?? 3;
+      const urgencyB = urgencyOrder[getDeadlineUrgency(b.goalDeadline)] ?? 3;
+
+      if (urgencyA !== urgencyB) return urgencyA - urgencyB;
+
+      // Within same urgency tier, sort by deadline date ascending (earliest first)
+      return a.goalDeadline.localeCompare(b.goalDeadline);
+    });
+  }, [projects]);
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -67,7 +89,7 @@ export function GoalsTreePanel() {
           </p>
         ) : (
           <div role="tree" aria-label="Goals tree">
-            {projects.map((project) => (
+            {sortedProjects.map((project) => (
               <GoalsTreeNode
                 key={project.id}
                 project={project}
