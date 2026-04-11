@@ -207,9 +207,9 @@ Plans:
   3. User can see a goal-level capacity projection showing days remaining, hours available, and hours estimated to complete
 **Plans**: 3 plans
 Plans:
-- [ ] 51-01-PLAN.md — TBD
-- [ ] 51-02-PLAN.md — TBD
-- [ ] 51-03-PLAN.md — TBD
+- [ ] 51-01-PLAN.md — Rust types + pure functions: meeting load, task filtering, capacity projection, auto tier
+- [ ] 51-02-PLAN.md — Tauri commands + generate_schedule integration + auto tier wiring
+- [ ] 51-03-PLAN.md — Frontend: TS types, CapacityStatRow, TierBadge, GoalHeroCard + TaskDetail wiring
 
 ## Progress
 
@@ -270,7 +270,7 @@ Note: Phase 51 depends only on Phase 47 (not 49/50), so it could be parallelized
 | 48. Simplified Project View | v1.9 | 0/2 | Not started | - |
 | 49. Goal-Oriented Briefing | v1.9 | 0/3 | Not started | - |
 | 50. Conversational Briefing | v1.9 | 0/3 | Not started | - |
-| 51. Smart Scheduling & Execution Routing | v1.9 | 0/0 | Not started | - |
+| 51. Smart Scheduling & Execution Routing | v1.9 | 0/3 | Not started | - |
 
 ## Backlog
 
