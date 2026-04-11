@@ -130,7 +130,7 @@ Element is a desktop task orchestration platform built with Tauri 2.x (Rust) + R
 
 - [x] **Phase 47: Goal Model Foundation** - Deadlines on goals, progress computation from tasks, and catch-up mode for returning after a break (completed 2026-04-11)
 - [x] **Phase 48: Simplified Project View** - Goal-first default view hiding GSD internals, with technical details available on demand (completed 2026-04-11)
-- [ ] **Phase 49: Goal-Oriented Briefing** - Briefing pipeline rewritten around goals, deadlines, available time, and carryover from yesterday
+- [x] **Phase 49: Goal-Oriented Briefing** - Briefing pipeline rewritten around goals, deadlines, available time, and carryover from yesterday (completed 2026-04-11)
 - [ ] **Phase 50: Conversational Briefing** - Briefing becomes a dialogue where AI discusses the day and learns user preferences
 - [ ] **Phase 51: Smart Scheduling & Execution Routing** - Meeting-aware task sizing, auto-selected execution tiers, and goal-level capacity projections
 
@@ -178,9 +178,9 @@ Plans:
   4. When meeting load leaves insufficient time for approaching deadlines, the briefing surfaces a conflict warning
 **Plans**: 3 plans
 Plans:
-- [ ] 49-01-PLAN.md — Rust backend: goal-enriched scoring, carryover, time context, conflicts, structured injection + TS types
-- [ ] 49-02-PLAN.md — New React components: CarryoverSection, GoalSummaryDashboard, DeadlineRiskBanner
-- [ ] 49-03-PLAN.md — HubCenterPanel wiring + BriefingProjectCard enrichment + visual checkpoint
+- [x] 49-01-PLAN.md — Rust backend: goal-enriched scoring, carryover, time context, conflicts, structured injection + TS types
+- [x] 49-02-PLAN.md — New React components: CarryoverSection, GoalSummaryDashboard, DeadlineRiskBanner
+- [x] 49-03-PLAN.md — HubCenterPanel wiring + BriefingProjectCard enrichment + visual checkpoint
 **UI hint**: yes
 
 ### Phase 50: Conversational Briefing
@@ -268,7 +268,7 @@ Note: Phase 51 depends only on Phase 47 (not 49/50), so it could be parallelized
 | 46. Bug Fixes | v1.8 | 0/1 | Complete | 2026-04-10 |
 | 47. Goal Model Foundation | v1.9 | 4/4 | Complete   | 2026-04-11 |
 | 48. Simplified Project View | v1.9 | 2/2 | Complete    | 2026-04-11 |
-| 49. Goal-Oriented Briefing | v1.9 | 0/3 | Not started | - |
+| 49. Goal-Oriented Briefing | v1.9 | 3/3 | Complete    | 2026-04-11 |
 | 50. Conversational Briefing | v1.9 | 0/3 | Not started | - |
 | 51. Smart Scheduling & Execution Routing | v1.9 | 0/3 | Not started | - |
 
@@ -278,7 +278,7 @@ Note: Phase 51 depends only on Phase 47 (not 49/50), so it could be parallelized
 
 **Goal:** Fix platform-specific code that prevents Windows usage. Critical: `engine/shell.rs` hardcodes `sh -c` (needs `cmd /C` on Windows). Medium: `SettingsPage.tsx` shortcut only checks `metaKey` (needs `ctrlKey` fallback), `filesystem.rs` uses `/dev/null` (needs `NUL` on Windows). Low: several test files use Unix-specific paths/commands needing conditional compilation.
 **Requirements:** TBD
-**Plans:** 2/2 plans complete
+**Plans:** 3/3 plans complete
 
 Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
