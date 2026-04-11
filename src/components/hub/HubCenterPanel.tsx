@@ -5,12 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useBriefingStream } from "@/hooks/useBriefingStream";
 import { useStore } from "@/stores";
-import { useBriefingStore } from "@/stores/useBriefingStore";
+import { EMPTY_GOALS, useBriefingStore } from "@/stores/useBriefingStore";
 import { ActionChipBar } from "./ActionChipBar";
 import { BriefingGreeting } from "./BriefingGreeting";
 import { BriefingProjectCard } from "./BriefingProjectCard";
 import { BriefingSummaryCard } from "./BriefingSummaryCard";
+import { CarryoverSection } from "./CarryoverSection";
 import { CatchUpBanner } from "./CatchUpBanner";
+import { DeadlineRiskBanner } from "./DeadlineRiskBanner";
+import { GoalSummaryDashboard } from "./GoalSummaryDashboard";
 import { HubChat } from "./HubChat";
 
 export function HubCenterPanel() {
@@ -118,15 +121,56 @@ export function HubCenterPanel() {
 
           {/* Briefing cards */}
           {briefingData && (
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-6">
+              {/* 1. Carried Over section (D-05) -- at the very top, before everything */}
+              <CarryoverSection items={briefingData.carryover} />
+
+              {/* 2. Goal Summary Dashboard (D-01, D-02) -- replaces BriefingSummaryCard as primary */}
+              <GoalSummaryDashboard
+                goals={briefingData.goals ?? EMPTY_GOALS}
+                timeContext={briefingData.timeContext}
+              />
+
+              {/* 3. Deadline Risk Banner (D-07, D-08) -- conditional */}
+              <DeadlineRiskBanner conflicts={briefingData.conflicts} />
+
+              {/* 4. LLM Summary prose */}
               <BriefingSummaryCard summary={briefingData.summary} />
-              {briefingData.projects.map((project, i) => (
-                <BriefingProjectCard
-                  key={project.projectId ?? i}
-                  project={project}
-                  onNavigate={handleProjectNavigate}
-                />
-              ))}
+
+              {/* 5. Project cards with goals (D-03) -- sorted by priority, goals first */}
+              {briefingData.projects
+                .filter((p) => p.goalName)
+                .map((project, i) => (
+                  <BriefingProjectCard
+                    key={project.projectId ?? `goal-${i}`}
+                    project={project}
+                    onNavigate={handleProjectNavigate}
+                  />
+                ))}
+
+              {/* 6. Other Projects -- compact treatment for projects without goals (D-04) */}
+              {briefingData.projects.some((p) => !p.goalName) && (
+                <div>
+                  <h3 className="mb-2 text-sm font-semibold text-muted-foreground">
+                    Other Projects
+                  </h3>
+                  <ul className="space-y-1">
+                    {briefingData.projects
+                      .filter((p) => !p.goalName)
+                      .map((project, i) => (
+                        <li
+                          key={project.projectId ?? `other-${i}`}
+                          className="cursor-pointer text-sm text-muted-foreground hover:text-foreground"
+                          onClick={() =>
+                            project.projectId && handleProjectNavigate(project.projectId)
+                          }
+                        >
+                          {project.name}
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
 

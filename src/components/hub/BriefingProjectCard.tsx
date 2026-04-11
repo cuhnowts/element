@@ -1,6 +1,7 @@
 import { AlertTriangle, Clock, Trophy } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import type { BriefingProject, BriefingTag } from "@/types/briefing";
 import { BriefingCardSection } from "./BriefingCardSection";
 
@@ -40,6 +41,19 @@ export function BriefingProjectCard({ project, onNavigate }: BriefingProjectCard
             })}
           </div>
         </div>
+        {project.goalName && (
+          <div className="flex items-center justify-between mt-1">
+            <span className="text-xs text-muted-foreground">{project.goalName}</span>
+            {project.goalProgressPercent !== undefined && (
+              <div className="w-20">
+                <Progress
+                  value={project.goalProgressPercent}
+                  aria-label={`${project.goalName} progress`}
+                />
+              </div>
+            )}
+          </div>
+        )}
       </CardHeader>
       <CardContent>
         {project.blockers?.length > 0 && (

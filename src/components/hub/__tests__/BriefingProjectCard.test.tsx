@@ -85,6 +85,43 @@ describe("BriefingProjectCard", () => {
     });
   });
 
+  describe("goal enrichment", () => {
+    it("renders goal name subtitle when goalName is present", () => {
+      const projWithGoal: BriefingProject = {
+        ...baseProject,
+        goalName: "Ship v2.0",
+        goalProgressPercent: 65,
+      };
+      render(<BriefingProjectCard project={projWithGoal} onNavigate={vi.fn()} />);
+      expect(screen.getByText("Ship v2.0")).toBeInTheDocument();
+    });
+
+    it("renders progress bar when goalProgressPercent is present", () => {
+      const projWithGoal: BriefingProject = {
+        ...baseProject,
+        goalName: "Ship v2.0",
+        goalProgressPercent: 65,
+      };
+      render(<BriefingProjectCard project={projWithGoal} onNavigate={vi.fn()} />);
+      expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    });
+
+    it("does not render goal subtitle when goalName is absent", () => {
+      render(<BriefingProjectCard project={baseProject} onNavigate={vi.fn()} />);
+      expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    });
+
+    it("renders goal name without progress bar when goalProgressPercent is undefined", () => {
+      const projGoalOnly: BriefingProject = {
+        ...baseProject,
+        goalName: "Ship v2.0",
+      };
+      render(<BriefingProjectCard project={projGoalOnly} onNavigate={vi.fn()} />);
+      expect(screen.getByText("Ship v2.0")).toBeInTheDocument();
+      expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    });
+  });
+
   describe("interaction", () => {
     it("calls onNavigate with projectId when card header is clicked", async () => {
       const user = userEvent.setup();
