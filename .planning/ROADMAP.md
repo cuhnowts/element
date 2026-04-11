@@ -178,9 +178,9 @@ Plans:
   4. When meeting load leaves insufficient time for approaching deadlines, the briefing surfaces a conflict warning
 **Plans**: 3 plans
 Plans:
-- [ ] 49-01-PLAN.md — TBD
-- [ ] 49-02-PLAN.md — TBD
-- [ ] 49-03-PLAN.md — TBD
+- [ ] 49-01-PLAN.md — Rust backend: goal-enriched scoring, carryover, time context, conflicts, structured injection + TS types
+- [ ] 49-02-PLAN.md — New React components: CarryoverSection, GoalSummaryDashboard, DeadlineRiskBanner
+- [ ] 49-03-PLAN.md — HubCenterPanel wiring + BriefingProjectCard enrichment + visual checkpoint
 **UI hint**: yes
 
 ### Phase 50: Conversational Briefing
@@ -268,7 +268,7 @@ Note: Phase 51 depends only on Phase 47 (not 49/50), so it could be parallelized
 | 46. Bug Fixes | v1.8 | 0/1 | Complete | 2026-04-10 |
 | 47. Goal Model Foundation | v1.9 | 1/4 | In Progress|  |
 | 48. Simplified Project View | v1.9 | 0/2 | Not started | - |
-| 49. Goal-Oriented Briefing | v1.9 | 0/0 | Not started | - |
+| 49. Goal-Oriented Briefing | v1.9 | 0/3 | Not started | - |
 | 50. Conversational Briefing | v1.9 | 0/0 | Not started | - |
 | 51. Smart Scheduling & Execution Routing | v1.9 | 0/0 | Not started | - |
 
