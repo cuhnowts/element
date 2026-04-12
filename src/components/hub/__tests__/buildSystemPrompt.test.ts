@@ -162,9 +162,22 @@ describe("buildSystemPrompt", () => {
       expect(result).toContain("2 projects need attention today");
     });
 
-    it("includes tone instruction about executive assistant", () => {
+    it("includes response rules when briefing is active", () => {
       const result = buildSystemPrompt("", MOCK_BUILTIN, [], mockBriefing);
-      expect(result).toContain("executive assistant");
+      expect(result).toContain("bullet points");
+      expect(result).toContain("never repeat");
+    });
+
+    it("excludes manifest project status when briefing data is present", () => {
+      const result = buildSystemPrompt("## My Project\n- Phase 1", MOCK_BUILTIN, [], mockBriefing);
+      expect(result).not.toContain("Current Project Status");
+      expect(result).not.toContain("## My Project");
+    });
+
+    it("includes manifest project status when no briefing data", () => {
+      const result = buildSystemPrompt("## My Project\n- Phase 1", MOCK_BUILTIN, []);
+      expect(result).toContain("Current Project Status");
+      expect(result).toContain("## My Project");
     });
 
     it("includes overdue tag for project with overdue tag", () => {

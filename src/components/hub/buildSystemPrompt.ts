@@ -154,17 +154,16 @@ function formatBriefingContext(data: BriefingJSON): string {
   return `
 ## Today's Briefing Context
 
-The user has received their daily briefing. Below is the structured data. Use this to make specific, informed recommendations. Reference project names and deadlines precisely.
-
 Summary: ${data.summary}
 
 Projects:
-${data.projects.map(p => `- ${p.name} [${p.tags.join(', ')}]
-  Blockers: ${p.blockers.length ? p.blockers.join('; ') : 'none'}
-  Deadlines: ${p.deadlines.length ? p.deadlines.join('; ') : 'none'}
-  Wins: ${p.wins.length ? p.wins.join('; ') : 'none'}`).join('\n')}
+${data.projects.map(p => `- **${p.name}** [${p.tags.join(', ')}]${p.blockers.length ? ` | Blockers: ${p.blockers.join('; ')}` : ''}${p.deadlines.length ? ` | Deadlines: ${p.deadlines.join('; ')}` : ''}${p.wins.length ? ` | Wins: ${p.wins.join('; ')}` : ''}`).join('\n')}
 
-**Tone:** Be a proactive executive assistant. State priorities directly. Make specific recommendations. Don't hedge or be chatty.`;
+**Response rules when briefing is active:**
+- Use bullet points, not paragraphs
+- State each project's status ONCE — never repeat
+- Keep total response under 150 words
+- Lead with the #1 priority, then list others briefly`;
 }
 
 export function buildSystemPrompt(
@@ -175,12 +174,14 @@ export function buildSystemPrompt(
 ): string {
   const toolsSection = formatToolsSection(builtinActions, pluginTools);
   const briefingSection = briefingData ? formatBriefingContext(briefingData) : '';
+  // When briefing data exists, it already contains project context — skip manifest
+  // to avoid duplicate project info that causes LLM repetition loops
+  const projectSection = briefingData
+    ? briefingSection
+    : `## Current Project Status\n\n${manifest || "(No projects yet)"}`;
   return `${SYSTEM_PREAMBLE}
 
-## Current Project Status
-
-${manifest || "(No projects yet)"}
-${briefingSection}
+${projectSection}
 
 ## Taking Actions
 
