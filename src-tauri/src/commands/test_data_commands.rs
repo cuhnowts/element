@@ -233,7 +233,7 @@ fn create_test_phase(
 ) -> Result<String, String> {
     let id = uuid::Uuid::new_v4().to_string();
     conn.execute(
-        "INSERT INTO phases (id, project_id, name, description, sort_order, created_at, updated_at) VALUES (?1, ?2, ?3, '', ?4, ?5, ?6)",
+        "INSERT INTO phases (id, project_id, name, sort_order, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
         rusqlite::params![id, project_id, name, sort_order, now, now],
     ).map_err(|e| e.to_string())?;
     Ok(id)
