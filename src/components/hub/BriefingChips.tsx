@@ -8,7 +8,7 @@ interface BriefingChipsProps {
 
 function generateChips(project: BriefingProject): { label: string; prompt: string }[] {
   const chips: { label: string; prompt: string }[] = [];
-  const hasUrgent = project.tags.includes("overdue") || project.tags.includes("blocked");
+  const hasUrgent = project.tags?.includes("overdue") || project.tags?.includes("blocked");
   if (hasUrgent) {
     chips.push({ label: "What should I do?", prompt: `What should I do about ${project.name}?` });
   }

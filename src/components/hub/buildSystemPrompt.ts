@@ -157,7 +157,7 @@ function formatBriefingContext(data: BriefingJSON): string {
 Summary: ${data.summary}
 
 Projects:
-${data.projects.map(p => `- **${p.name}** [${p.tags.join(', ')}]${p.blockers.length ? ` | Blockers: ${p.blockers.join('; ')}` : ''}${p.deadlines.length ? ` | Deadlines: ${p.deadlines.join('; ')}` : ''}${p.wins.length ? ` | Wins: ${p.wins.join('; ')}` : ''}`).join('\n')}
+${data.projects.map(p => `- **${p.name}** [${(p.tags ?? []).join(', ')}]${(p.blockers?.length ?? 0) ? ` | Blockers: ${p.blockers.join('; ')}` : ''}${(p.deadlines?.length ?? 0) ? ` | Deadlines: ${p.deadlines.join('; ')}` : ''}${(p.wins?.length ?? 0) ? ` | Wins: ${p.wins.join('; ')}` : ''}`).join('\n')}
 
 **Response rules when briefing is active:**
 - Use bullet points, not paragraphs

@@ -10,9 +10,9 @@ interface SuggestedPromptsProps {
 export function generateSuggestedPrompts(data: BriefingJSON): string[] {
   const prompts: string[] = [];
   const hasUrgent = data.projects.some(
-    (p) => p.tags.includes("overdue") || p.tags.includes("approaching-deadline"),
+    (p) => p.tags?.includes("overdue") || p.tags?.includes("approaching-deadline"),
   );
-  const hasBlockers = data.projects.some((p) => p.blockers.length > 0);
+  const hasBlockers = data.projects.some((p) => (p.blockers?.length ?? 0) > 0);
 
   if (hasUrgent) prompts.push("What's most urgent today?");
   prompts.push("Reschedule my afternoon");
