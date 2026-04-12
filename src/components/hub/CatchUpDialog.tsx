@@ -73,7 +73,7 @@ export function CatchUpDialog({ open, onClose, initialTasks, projectNames }: Cat
     async (taskId: string, date: string) => {
       removeTask(taskId);
       try {
-        await api.updateTask(taskId, { scheduledDate: date });
+        await api.updateTask(taskId, { dueDate: date, scheduledDate: date });
       } catch {
         // Non-critical
       }
@@ -82,8 +82,13 @@ export function CatchUpDialog({ open, onClose, initialTasks, projectNames }: Cat
   );
 
   const handleKeep = useCallback(
-    (taskId: string) => {
+    async (taskId: string) => {
       removeTask(taskId);
+      try {
+        await api.updateTask(taskId, {});
+      } catch {
+        // Non-critical
+      }
     },
     [removeTask],
   );
@@ -107,7 +112,7 @@ export function CatchUpDialog({ open, onClose, initialTasks, projectNames }: Cat
       removeTasks(taskIds);
       for (const taskId of taskIds) {
         try {
-          await api.updateTask(taskId, { scheduledDate: date });
+          await api.updateTask(taskId, { dueDate: date, scheduledDate: date });
         } catch {
           // Non-critical
         }
