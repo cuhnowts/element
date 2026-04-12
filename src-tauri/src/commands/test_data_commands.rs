@@ -62,7 +62,7 @@ pub async fn seed_test_data(
     // Phase 2 tasks (mixed - overdue)
     create_test_task(&db, &p1.id, Some(&ph1_2), &format!("{}Hero section component", TEST_PREFIX), "complete", None, None, Some(TaskPriority::High))?;
     task_count += 1;
-    create_test_task(&db, &p1.id, Some(&ph1_2), &format!("{}Navigation bar responsive", TEST_PREFIX), "in_progress",
+    create_test_task(&db, &p1.id, Some(&ph1_2), &format!("{}Navigation bar responsive", TEST_PREFIX), "in-progress",
         Some((today - chrono::Duration::days(1)).to_string()), None, Some(TaskPriority::Urgent))?;
     task_count += 1;
     create_test_task(&db, &p1.id, Some(&ph1_2), &format!("{}Footer with sitemap links", TEST_PREFIX), "pending",
