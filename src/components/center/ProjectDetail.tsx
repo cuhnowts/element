@@ -269,7 +269,7 @@ export function ProjectDetail() {
     [phases, tasks],
   );
   const activePhaseTasksRaw = useMemo(
-    () => (activePhase ? tasksForPhase(tasks, activePhase.id) : []),
+    () => (activePhase ? tasksForPhase(tasks, activePhase.id) : tasks),
     [tasks, activePhase],
   );
 
