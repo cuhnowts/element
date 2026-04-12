@@ -41,6 +41,7 @@ use commands::schedule_commands::*;
 use commands::scheduling_commands::*;
 use commands::shell_commands::*;
 use commands::task_commands::*;
+use commands::test_data_commands::*;
 use commands::theme_commands::*;
 use commands::workflow_commands::*;
 use db::connection::Database;
@@ -386,6 +387,8 @@ pub fn run() {
             trigger_heartbeat,
             get_heartbeat_status,
             log_errors,
+            seed_test_data,
+            clear_test_data,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

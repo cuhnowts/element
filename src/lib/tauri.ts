@@ -236,4 +236,19 @@ export const api = {
   startPlanningWatcher: (projectId: string, directoryPath: string) =>
     invoke<void>("start_planning_watcher", { projectId, directoryPath }),
   stopPlanningWatcher: () => invoke<void>("stop_planning_watcher"),
+
+  // Test Data (debug)
+  seedTestData: () =>
+    invoke<{ projects: number; tasks: number; calendarEvents: number; message: string }>(
+      "seed_test_data",
+    ),
+  clearTestData: () =>
+    invoke<{
+      tasks: number;
+      phases: number;
+      projects: number;
+      themes: number;
+      calendarEvents: number;
+      calendarAccounts: number;
+    }>("clear_test_data"),
 };
