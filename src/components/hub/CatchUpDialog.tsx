@@ -85,7 +85,8 @@ export function CatchUpDialog({ open, onClose, initialTasks, projectNames }: Cat
     async (taskId: string) => {
       removeTask(taskId);
       try {
-        await api.updateTask(taskId, {});
+        // Clear due_date so the task no longer triggers the overdue query
+        await api.updateTask(taskId, { dueDate: null });
       } catch {
         // Non-critical
       }

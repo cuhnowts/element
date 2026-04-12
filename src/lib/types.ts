@@ -83,9 +83,9 @@ export interface UpdateTaskInput {
   context?: string;
   priority?: TaskPriority;
   externalPath?: string;
-  dueDate?: string;
-  scheduledDate?: string;
-  scheduledTime?: string;
+  dueDate?: string | null;
+  scheduledDate?: string | null;
+  scheduledTime?: string | null;
   durationMinutes?: number;
   recurrenceRule?: string;
 }
