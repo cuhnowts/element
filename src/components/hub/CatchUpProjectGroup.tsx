@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import type { Task } from "@/lib/types";
 import { CatchUpTaskRow } from "./CatchUpTaskRow";
@@ -21,7 +22,7 @@ export function CatchUpProjectGroup({
   onSkipAll,
   onRescheduleAll,
 }: CatchUpProjectGroupProps) {
-  const today = new Date().toISOString().split("T")[0]; // yyyy-MM-dd
+  const today = format(new Date(), "yyyy-MM-dd");
   const taskIds = tasks.map((t) => t.id);
 
   return (

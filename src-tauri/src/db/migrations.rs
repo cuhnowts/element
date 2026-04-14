@@ -78,5 +78,10 @@ pub fn run_migrations(conn: &Connection) -> Result<(), rusqlite::Error> {
         conn.pragma_update(None, "user_version", 15)?;
     }
 
+    if version < 16 {
+        conn.execute_batch(include_str!("sql/016_task_status_skipped.sql"))?;
+        conn.pragma_update(None, "user_version", 16)?;
+    }
+
     Ok(())
 }

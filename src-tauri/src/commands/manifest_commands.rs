@@ -158,7 +158,7 @@ fn build_briefing_goals(scoring: &ScoringResult, today: NaiveDate) -> Vec<Briefi
 fn compute_conflicts(db: &Database, goals: &[BriefingGoal], available_minutes: f64) -> Vec<DeadlineConflict> {
     let conn = db.conn();
     goals.iter()
-        .filter(|g| g.days_remaining.map(|d| d >= 0 && d <= 3).unwrap_or(false))
+        .filter(|g| g.days_remaining.map(|d| (0..=3).contains(&d)).unwrap_or(false))
         .filter_map(|g| {
             let remaining_minutes: i64 = conn.query_row(
                 "SELECT COALESCE(SUM(t.estimated_minutes), 0)

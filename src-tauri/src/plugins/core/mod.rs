@@ -399,8 +399,11 @@ mod tests {
             app_data_dir.path().to_path_buf(),
         );
 
-        // Scan loads core plugins including core-knowledge
+        // Scan loads core plugins including core-knowledge (auto-enabled).
         host.scan_and_load();
+
+        // Disable first so we can exercise the enable path from a clean state.
+        let _ = host.set_enabled("core-knowledge", false);
 
         // Enable core-knowledge: should register skills and create .knowledge/ dir
         host.set_enabled("core-knowledge", true).unwrap();

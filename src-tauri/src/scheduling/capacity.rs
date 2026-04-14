@@ -29,8 +29,7 @@ pub fn compute_capacity_projection(
     daily_capacities: &[(chrono::NaiveDate, i32)],
     task_estimates: &[Option<i32>],
 ) -> CapacityProjection {
-    let hours_available: f64 =
-        daily_capacities.iter().map(|(_, m)| *m as f64).sum::<f64>() / 60.0;
+    let hours_available: f64 = daily_capacities.iter().map(|(_, m)| *m as f64).sum::<f64>() / 60.0;
 
     let unestimated_task_count = task_estimates.iter().filter(|e| e.is_none()).count();
     let hours_needed: f64 = task_estimates
@@ -39,9 +38,8 @@ pub fn compute_capacity_projection(
         .sum::<f64>()
         / 60.0;
 
-    let status = if hours_available <= 0.0 && hours_needed > 0.0 {
-        CapacityStatus::OverCapacity
-    } else if hours_needed > hours_available {
+    let status = if (hours_available <= 0.0 && hours_needed > 0.0) || hours_needed > hours_available
+    {
         CapacityStatus::OverCapacity
     } else if hours_needed > hours_available * 0.8 {
         CapacityStatus::Tight
@@ -94,12 +92,7 @@ mod tests {
     fn make_capacities(days: i64, minutes_per_day: i32) -> Vec<(NaiveDate, i32)> {
         let start = NaiveDate::from_ymd_opt(2026, 4, 11).unwrap();
         (0..days)
-            .map(|i| {
-                (
-                    start + chrono::Duration::days(i),
-                    minutes_per_day,
-                )
-            })
+            .map(|i| (start + chrono::Duration::days(i), minutes_per_day))
             .collect()
     }
 
@@ -110,8 +103,16 @@ mod tests {
         // hours_needed = (5*60 + 5*30) / 60 = 7.5h
         let caps = make_capacities(5, 480);
         let estimates: Vec<Option<i32>> = vec![
-            Some(60), Some(60), Some(60), Some(60), Some(60),
-            None, None, None, None, None,
+            Some(60),
+            Some(60),
+            Some(60),
+            Some(60),
+            Some(60),
+            None,
+            None,
+            None,
+            None,
+            None,
         ];
         let result = compute_capacity_projection(5, &caps, &estimates);
         assert_eq!(result.days_remaining, 5);

@@ -239,6 +239,7 @@ fn create_test_phase(
     Ok(id)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn create_test_task(
     db: &Database,
     project_id: &str,

@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 #[cfg(test)]
 pub mod calendar_responses;
 #[cfg(test)]

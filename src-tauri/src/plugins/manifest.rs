@@ -56,15 +56,11 @@ pub struct McpToolDefinition {
 
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
 #[serde(rename_all = "snake_case")]
+#[derive(Default)]
 pub enum DirectoryScope {
+    #[default]
     Global,
     Project,
-}
-
-impl Default for DirectoryScope {
-    fn default() -> Self {
-        DirectoryScope::Global
-    }
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -372,8 +368,14 @@ mod tests {
         let dir = create_temp_plugin(json);
         let manifest = load_plugin_manifest(dir.path()).unwrap();
         assert_eq!(manifest.owned_directories.len(), 2);
-        assert_eq!(manifest.owned_directories[0].scope, super::DirectoryScope::Global);
-        assert_eq!(manifest.owned_directories[1].scope, super::DirectoryScope::Project);
+        assert_eq!(
+            manifest.owned_directories[0].scope,
+            super::DirectoryScope::Global
+        );
+        assert_eq!(
+            manifest.owned_directories[1].scope,
+            super::DirectoryScope::Project
+        );
     }
 
     #[test]
@@ -388,7 +390,10 @@ mod tests {
         }"#;
         let dir = create_temp_plugin(json);
         let manifest = load_plugin_manifest(dir.path()).unwrap();
-        assert_eq!(manifest.on_enable, vec!["create_directories", "register_skills"]);
+        assert_eq!(
+            manifest.on_enable,
+            vec!["create_directories", "register_skills"]
+        );
         assert_eq!(manifest.on_disable, vec!["cleanup"]);
     }
 

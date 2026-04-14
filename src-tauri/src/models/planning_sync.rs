@@ -160,6 +160,51 @@ pub fn sync_roadmap_to_db(
         .unchecked_transaction()
         .map_err(|e| e.to_string())?;
 
+    // Snapshot user-mutable state on existing synced tasks so it survives
+    // full-replace. Keyed on (phase_name, task_title). ROADMAP.md checkbox
+    // flips still win for the pending↔complete transition; everything else
+    // (skipped status, due/scheduled dates) is preserved.
+    struct PreservedState {
+        status: String,
+        due_date: Option<String>,
+        scheduled_date: Option<String>,
+    }
+    let mut preserved: std::collections::HashMap<(String, String), PreservedState> =
+        std::collections::HashMap::new();
+    {
+        let mut stmt = tx
+            .prepare(
+                "SELECT p.name, t.title, t.status, t.due_date, t.scheduled_date
+                 FROM tasks t
+                 JOIN phases p ON t.phase_id = p.id
+                 WHERE t.project_id = ?1 AND t.source = 'sync'",
+            )
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map(rusqlite::params![project_id], |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, Option<String>>(3)?,
+                    row.get::<_, Option<String>>(4)?,
+                ))
+            })
+            .map_err(|e| e.to_string())?;
+        for row in rows {
+            let (phase_name, title, status, due_date, scheduled_date) =
+                row.map_err(|e| e.to_string())?;
+            preserved.insert(
+                (phase_name, title),
+                PreservedState {
+                    status,
+                    due_date,
+                    scheduled_date,
+                },
+            );
+        }
+    }
+
     // Delete existing synced tasks first (before phases, due to FK)
     tx.execute(
         "DELETE FROM tasks WHERE project_id = ?1 AND source = 'sync'",
@@ -190,14 +235,32 @@ pub fn sync_roadmap_to_db(
 
         for task in &parsed_phase.tasks {
             let task_id = uuid::Uuid::new_v4().to_string();
-            let status = if task.is_complete {
+            let checkbox_status = if task.is_complete {
                 "complete"
             } else {
                 "pending"
             };
+
+            // Restore user-mutable state if this task existed before the sync.
+            // - ROADMAP flipping [ ]↔[x] wins for complete vs. pending.
+            // - 'skipped' is user-only (not in ROADMAP) and must persist.
+            // - due_date / scheduled_date are user-only and must persist.
+            let prior = preserved.get(&(parsed_phase.name.clone(), task.title.clone()));
+            let (status, due_date, scheduled_date) = match prior {
+                Some(p) => {
+                    let status = if p.status == "skipped" {
+                        "skipped".to_string()
+                    } else {
+                        checkbox_status.to_string()
+                    };
+                    (status, p.due_date.clone(), p.scheduled_date.clone())
+                }
+                None => (checkbox_status.to_string(), None, None),
+            };
+
             tx.execute(
-                "INSERT INTO tasks (id, project_id, phase_id, title, description, context, status, priority, source, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, '', '', ?5, 'medium', 'sync', ?6, ?7)",
-                rusqlite::params![task_id, project_id, phase_id, task.title, status, now, now],
+                "INSERT INTO tasks (id, project_id, phase_id, title, description, context, status, priority, source, due_date, scheduled_date, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, '', '', ?5, 'medium', 'sync', ?6, ?7, ?8, ?8)",
+                rusqlite::params![task_id, project_id, phase_id, task.title, status, due_date, scheduled_date, now],
             )
             .map_err(|e| e.to_string())?;
             task_count += 1;
@@ -479,6 +542,67 @@ Element is a desktop task orchestration platform.
         let user_tasks: Vec<_> = tasks.iter().filter(|t| t.source == "user").collect();
         assert_eq!(user_tasks.len(), 1);
         assert_eq!(user_tasks[0].title, "User Task");
+    }
+
+    #[test]
+    fn test_sync_preserves_user_state_across_resync() {
+        use crate::models::task::TaskStatus;
+        let db = setup_test_db();
+        let project_id = create_test_project(&db);
+        let parsed = super::parse_roadmap(sample_roadmap()).unwrap();
+
+        // Initial sync creates synced tasks.
+        super::sync_roadmap_to_db(&db, &project_id, &parsed).unwrap();
+
+        // Pick three synced tasks and mutate user-mutable fields.
+        let tasks = db.list_tasks(&project_id).unwrap();
+        let sync_tasks: Vec<_> = tasks.iter().filter(|t| t.source == "sync").collect();
+        assert!(sync_tasks.len() >= 3);
+
+        let skip_id = sync_tasks[0].id.clone();
+        let skip_title = sync_tasks[0].title.clone();
+        let reschedule_id = sync_tasks[1].id.clone();
+        let reschedule_title = sync_tasks[1].title.clone();
+        let keep_id = sync_tasks[2].id.clone();
+        let keep_title = sync_tasks[2].title.clone();
+
+        db.update_task_status(&skip_id, TaskStatus::Skipped)
+            .unwrap();
+
+        db.conn()
+            .execute(
+                "UPDATE tasks SET due_date = '2030-01-01', scheduled_date = '2030-01-01' WHERE id = ?1",
+                rusqlite::params![reschedule_id],
+            )
+            .unwrap();
+
+        // Simulate Keep: clear due_date (it was NULL originally, so seed one first).
+        db.conn()
+            .execute(
+                "UPDATE tasks SET due_date = '2029-01-01' WHERE id = ?1",
+                rusqlite::params![keep_id],
+            )
+            .unwrap();
+        db.conn()
+            .execute(
+                "UPDATE tasks SET due_date = NULL WHERE id = ?1",
+                rusqlite::params![keep_id],
+            )
+            .unwrap();
+
+        // Re-sync the same ROADMAP. User state must survive.
+        super::sync_roadmap_to_db(&db, &project_id, &parsed).unwrap();
+
+        let after = db.list_tasks(&project_id).unwrap();
+        let skipped = after.iter().find(|t| t.title == skip_title).unwrap();
+        assert_eq!(skipped.status, TaskStatus::Skipped, "skip must persist");
+
+        let rescheduled = after.iter().find(|t| t.title == reschedule_title).unwrap();
+        assert_eq!(rescheduled.due_date.as_deref(), Some("2030-01-01"));
+        assert_eq!(rescheduled.scheduled_date.as_deref(), Some("2030-01-01"));
+
+        let kept = after.iter().find(|t| t.title == keep_title).unwrap();
+        assert_eq!(kept.due_date, None, "keep-cleared due_date must stay null");
     }
 
     #[test]

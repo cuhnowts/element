@@ -61,11 +61,7 @@ fn strip_html_tags(html: &str) -> String {
 /// Sanitize a URL string to a safe filename.
 fn sanitize_url_to_filename(url: &str) -> String {
     url.replace("://", "-")
-        .replace('/', "-")
-        .replace('?', "-")
-        .replace('&', "-")
-        .replace('#', "-")
-        .replace('=', "-")
+        .replace(['/', '?', '&', '#', '='], "-")
 }
 
 /// Main ingest pipeline: resolve content, hash, check for no-op, compile via LLM,

@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 pub mod api;
 pub mod core;
 pub mod directory;
@@ -505,7 +506,7 @@ mod tests {
 
         let all = host.list_plugins();
         // valid-plugin + invalid-plugin (loaded as error)
-        assert!(all.len() >= 1);
+        assert!(!all.is_empty());
     }
 
     // --- Phase 45 skill lifecycle, dispatch, and collision tests ---
@@ -575,10 +576,14 @@ mod tests {
         host.set_enabled("skill-plugin", true).unwrap();
 
         let skills = host.list_skills();
-        assert_eq!(skills.len(), 2);
-        let names: Vec<&str> = skills.iter().map(|s| s.prefixed_name.as_str()).collect();
-        assert!(names.contains(&"skill-plugin:ingest"));
-        assert!(names.contains(&"skill-plugin:query"));
+        let plugin_skills: Vec<&str> = skills
+            .iter()
+            .map(|s| s.prefixed_name.as_str())
+            .filter(|n| n.starts_with("skill-plugin:"))
+            .collect();
+        assert_eq!(plugin_skills.len(), 2);
+        assert!(plugin_skills.contains(&"skill-plugin:ingest"));
+        assert!(plugin_skills.contains(&"skill-plugin:query"));
     }
 
     #[test]
@@ -593,10 +598,20 @@ mod tests {
         host.scan_and_load();
 
         host.set_enabled("skill-plugin", true).unwrap();
-        assert_eq!(host.list_skills().len(), 1);
+        let before: Vec<_> = host
+            .list_skills()
+            .into_iter()
+            .filter(|s| s.prefixed_name.starts_with("skill-plugin:"))
+            .collect();
+        assert_eq!(before.len(), 1);
 
         host.set_enabled("skill-plugin", false).unwrap();
-        assert_eq!(host.list_skills().len(), 0);
+        let after: Vec<_> = host
+            .list_skills()
+            .into_iter()
+            .filter(|s| s.prefixed_name.starts_with("skill-plugin:"))
+            .collect();
+        assert_eq!(after.len(), 0);
     }
 
     #[test]
@@ -616,7 +631,11 @@ mod tests {
         host.scan_and_load();
         host.set_enabled("field-plugin", true).unwrap();
 
-        let skills = host.list_skills();
+        let skills: Vec<_> = host
+            .list_skills()
+            .into_iter()
+            .filter(|s| s.prefixed_name.starts_with("field-plugin:"))
+            .collect();
         assert_eq!(skills.len(), 1);
         let skill = &skills[0];
         assert_eq!(skill.prefixed_name, "field-plugin:do-thing");
@@ -678,8 +697,12 @@ mod tests {
         host.set_enabled("plugin-b", true).unwrap();
 
         let skills = host.list_skills();
-        assert_eq!(skills.len(), 2);
         let names: Vec<&str> = skills.iter().map(|s| s.prefixed_name.as_str()).collect();
+        let plugin_names: Vec<&&str> = names
+            .iter()
+            .filter(|n| n.starts_with("plugin-a:") || n.starts_with("plugin-b:"))
+            .collect();
+        assert_eq!(plugin_names.len(), 2);
         assert!(names.contains(&"plugin-a:ingest"));
         assert!(names.contains(&"plugin-b:ingest"));
 

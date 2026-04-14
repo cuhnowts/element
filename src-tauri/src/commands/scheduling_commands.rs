@@ -752,7 +752,7 @@ mod tests {
             updated_at: String::new(),
         };
 
-        let events = vec![all_day];
+        let events = [all_day];
         let filtered: Vec<_> = events
             .iter()
             .filter(|e| !e.all_day)
@@ -778,7 +778,7 @@ mod tests {
             updated_at: String::new(),
         };
 
-        let events = vec![cancelled];
+        let events = [cancelled];
         let filtered: Vec<_> = events
             .iter()
             .filter(|e| !e.all_day)

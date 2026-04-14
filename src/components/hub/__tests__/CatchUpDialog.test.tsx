@@ -1,9 +1,10 @@
+import { invoke } from "@tauri-apps/api/core";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { invoke } from "@tauri-apps/api/core";
-import { CatchUpDialog } from "../CatchUpDialog";
+import { format } from "date-fns";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Task } from "@/lib/types";
+import { CatchUpDialog } from "../CatchUpDialog";
 
 const mockedInvoke = vi.mocked(invoke);
 
@@ -28,11 +29,7 @@ const makeTask = (id: string, projectId: string): Task => ({
   updatedAt: "",
 });
 
-const tasks: Task[] = [
-  makeTask("t1", "p1"),
-  makeTask("t2", "p1"),
-  makeTask("t3", "p2"),
-];
+const tasks: Task[] = [makeTask("t1", "p1"), makeTask("t2", "p1"), makeTask("t3", "p2")];
 
 const projectNames = new Map<string, string>([
   ["t1", "Project Alpha"],
@@ -50,7 +47,12 @@ describe("CatchUpDialog", () => {
 
   it("groups tasks by project name (D-12)", () => {
     render(
-      <CatchUpDialog open={true} onClose={onClose} initialTasks={tasks} projectNames={projectNames} />,
+      <CatchUpDialog
+        open={true}
+        onClose={onClose}
+        initialTasks={tasks}
+        projectNames={projectNames}
+      />,
     );
 
     expect(screen.getByText("Project Alpha")).toBeInTheDocument();
@@ -60,7 +62,12 @@ describe("CatchUpDialog", () => {
   it("removes task row when Skip clicked and calls updateTaskStatus with 'skipped' (D-08)", async () => {
     const user = userEvent.setup();
     render(
-      <CatchUpDialog open={true} onClose={onClose} initialTasks={tasks} projectNames={projectNames} />,
+      <CatchUpDialog
+        open={true}
+        onClose={onClose}
+        initialTasks={tasks}
+        projectNames={projectNames}
+      />,
     );
 
     const skipButtons = screen.getAllByText("Skip");
@@ -81,15 +88,21 @@ describe("CatchUpDialog", () => {
   it("removes task row when Today clicked and calls updateTask with today's date (D-08)", async () => {
     const user = userEvent.setup();
     render(
-      <CatchUpDialog open={true} onClose={onClose} initialTasks={tasks} projectNames={projectNames} />,
+      <CatchUpDialog
+        open={true}
+        onClose={onClose}
+        initialTasks={tasks}
+        projectNames={projectNames}
+      />,
     );
 
     const todayButtons = screen.getAllByText("Today");
     await user.click(todayButtons[0]);
 
-    const today = new Date().toISOString().split("T")[0];
+    const today = format(new Date(), "yyyy-MM-dd");
     expect(mockedInvoke).toHaveBeenCalledWith("update_task", {
       taskId: "t1",
+      dueDate: today,
       scheduledDate: today,
     });
 
@@ -98,10 +111,15 @@ describe("CatchUpDialog", () => {
     });
   });
 
-  it("removes task row when Keep clicked without API call (D-08)", async () => {
+  it("removes task row when Keep clicked and clears due_date (D-08)", async () => {
     const user = userEvent.setup();
     render(
-      <CatchUpDialog open={true} onClose={onClose} initialTasks={tasks} projectNames={projectNames} />,
+      <CatchUpDialog
+        open={true}
+        onClose={onClose}
+        initialTasks={tasks}
+        projectNames={projectNames}
+      />,
     );
 
     const keepButtons = screen.getAllByText("Keep");
@@ -111,15 +129,23 @@ describe("CatchUpDialog", () => {
       expect(screen.queryByText("Task t1")).not.toBeInTheDocument();
     });
 
-    // Should NOT have called update_task_status or update_task for keep
-    expect(mockedInvoke).not.toHaveBeenCalledWith("update_task_status", expect.objectContaining({ taskId: "t1" }));
-    expect(mockedInvoke).not.toHaveBeenCalledWith("update_task", expect.objectContaining({ taskId: "t1" }));
+    // Keep clears due_date so overdue query stops matching; status is not changed.
+    expect(mockedInvoke).toHaveBeenCalledWith("update_task", { taskId: "t1", dueDate: null });
+    expect(mockedInvoke).not.toHaveBeenCalledWith(
+      "update_task_status",
+      expect.objectContaining({ taskId: "t1" }),
+    );
   });
 
   it("bulk 'Skip all' skips all visible tasks (D-09)", async () => {
     const user = userEvent.setup();
     render(
-      <CatchUpDialog open={true} onClose={onClose} initialTasks={tasks} projectNames={projectNames} />,
+      <CatchUpDialog
+        open={true}
+        onClose={onClose}
+        initialTasks={tasks}
+        projectNames={projectNames}
+      />,
     );
 
     // Click global Skip all button
@@ -127,33 +153,64 @@ describe("CatchUpDialog", () => {
     await user.click(globalSkipAll);
 
     await waitFor(() => {
-      expect(mockedInvoke).toHaveBeenCalledWith("update_task_status", { taskId: "t1", status: "skipped" });
-      expect(mockedInvoke).toHaveBeenCalledWith("update_task_status", { taskId: "t2", status: "skipped" });
-      expect(mockedInvoke).toHaveBeenCalledWith("update_task_status", { taskId: "t3", status: "skipped" });
+      expect(mockedInvoke).toHaveBeenCalledWith("update_task_status", {
+        taskId: "t1",
+        status: "skipped",
+      });
+      expect(mockedInvoke).toHaveBeenCalledWith("update_task_status", {
+        taskId: "t2",
+        status: "skipped",
+      });
+      expect(mockedInvoke).toHaveBeenCalledWith("update_task_status", {
+        taskId: "t3",
+        status: "skipped",
+      });
     });
   });
 
   it("bulk 'Reschedule all to today' reschedules all visible tasks (D-09)", async () => {
     const user = userEvent.setup();
     render(
-      <CatchUpDialog open={true} onClose={onClose} initialTasks={tasks} projectNames={projectNames} />,
+      <CatchUpDialog
+        open={true}
+        onClose={onClose}
+        initialTasks={tasks}
+        projectNames={projectNames}
+      />,
     );
 
     const rescheduleAllBtn = screen.getByText("Reschedule all to today");
     await user.click(rescheduleAllBtn);
 
-    const today = new Date().toISOString().split("T")[0];
+    const today = format(new Date(), "yyyy-MM-dd");
     await waitFor(() => {
-      expect(mockedInvoke).toHaveBeenCalledWith("update_task", { taskId: "t1", scheduledDate: today });
-      expect(mockedInvoke).toHaveBeenCalledWith("update_task", { taskId: "t2", scheduledDate: today });
-      expect(mockedInvoke).toHaveBeenCalledWith("update_task", { taskId: "t3", scheduledDate: today });
+      expect(mockedInvoke).toHaveBeenCalledWith("update_task", {
+        taskId: "t1",
+        dueDate: today,
+        scheduledDate: today,
+      });
+      expect(mockedInvoke).toHaveBeenCalledWith("update_task", {
+        taskId: "t2",
+        dueDate: today,
+        scheduledDate: today,
+      });
+      expect(mockedInvoke).toHaveBeenCalledWith("update_task", {
+        taskId: "t3",
+        dueDate: today,
+        scheduledDate: today,
+      });
     });
   });
 
   it("per-project 'Skip all' only affects that project's tasks (D-12)", async () => {
     const user = userEvent.setup();
     render(
-      <CatchUpDialog open={true} onClose={onClose} initialTasks={tasks} projectNames={projectNames} />,
+      <CatchUpDialog
+        open={true}
+        onClose={onClose}
+        initialTasks={tasks}
+        projectNames={projectNames}
+      />,
     );
 
     // The per-project "Skip all" buttons appear after the global one
@@ -164,8 +221,14 @@ describe("CatchUpDialog", () => {
     await user.click(skipAllButtons[1]);
 
     await waitFor(() => {
-      expect(mockedInvoke).toHaveBeenCalledWith("update_task_status", { taskId: "t1", status: "skipped" });
-      expect(mockedInvoke).toHaveBeenCalledWith("update_task_status", { taskId: "t2", status: "skipped" });
+      expect(mockedInvoke).toHaveBeenCalledWith("update_task_status", {
+        taskId: "t1",
+        status: "skipped",
+      });
+      expect(mockedInvoke).toHaveBeenCalledWith("update_task_status", {
+        taskId: "t2",
+        status: "skipped",
+      });
     });
 
     // Project Beta task should still be visible
@@ -175,7 +238,12 @@ describe("CatchUpDialog", () => {
   it("per-project 'Reschedule all' only affects that project's tasks (D-12)", async () => {
     const user = userEvent.setup();
     render(
-      <CatchUpDialog open={true} onClose={onClose} initialTasks={tasks} projectNames={projectNames} />,
+      <CatchUpDialog
+        open={true}
+        onClose={onClose}
+        initialTasks={tasks}
+        projectNames={projectNames}
+      />,
     );
 
     // Per-project "Reschedule all" buttons
@@ -183,10 +251,18 @@ describe("CatchUpDialog", () => {
     // Click the first per-project one (Project Alpha)
     await user.click(rescheduleButtons[0]);
 
-    const today = new Date().toISOString().split("T")[0];
+    const today = format(new Date(), "yyyy-MM-dd");
     await waitFor(() => {
-      expect(mockedInvoke).toHaveBeenCalledWith("update_task", { taskId: "t1", scheduledDate: today });
-      expect(mockedInvoke).toHaveBeenCalledWith("update_task", { taskId: "t2", scheduledDate: today });
+      expect(mockedInvoke).toHaveBeenCalledWith("update_task", {
+        taskId: "t1",
+        dueDate: today,
+        scheduledDate: today,
+      });
+      expect(mockedInvoke).toHaveBeenCalledWith("update_task", {
+        taskId: "t2",
+        dueDate: today,
+        scheduledDate: today,
+      });
     });
 
     // Project Beta task should still be visible
@@ -198,7 +274,12 @@ describe("CatchUpDialog", () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
     render(
-      <CatchUpDialog open={true} onClose={onClose} initialTasks={tasks} projectNames={projectNames} />,
+      <CatchUpDialog
+        open={true}
+        onClose={onClose}
+        initialTasks={tasks}
+        projectNames={projectNames}
+      />,
     );
 
     // Skip all tasks via global button
@@ -218,7 +299,12 @@ describe("CatchUpDialog", () => {
   it("shows 'All caught up!' message when no tasks remain", async () => {
     const user = userEvent.setup();
     render(
-      <CatchUpDialog open={true} onClose={onClose} initialTasks={tasks} projectNames={projectNames} />,
+      <CatchUpDialog
+        open={true}
+        onClose={onClose}
+        initialTasks={tasks}
+        projectNames={projectNames}
+      />,
     );
 
     // Skip all tasks

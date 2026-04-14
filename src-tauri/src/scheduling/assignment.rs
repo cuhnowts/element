@@ -1,8 +1,8 @@
 use crate::models::task::TaskPriority;
 use crate::scheduling::time_blocks::{find_open_blocks, OpenBlock};
 use crate::scheduling::types::{
-    BlockType, CalendarEvent, MeetingLoadSummary, ScheduleBlock, TaskWithPriority,
-    WorkHoursConfig, DEFAULT_TASK_ESTIMATE_MINUTES,
+    BlockType, CalendarEvent, MeetingLoadSummary, ScheduleBlock, TaskWithPriority, WorkHoursConfig,
+    DEFAULT_TASK_ESTIMATE_MINUTES,
 };
 use chrono::NaiveDate;
 
@@ -54,7 +54,9 @@ pub fn assign_tasks_to_blocks(
     let mut result: Vec<ScheduleBlock> = Vec::new();
 
     for (task, _score) in &scored {
-        let estimated = task.estimated_minutes.unwrap_or(DEFAULT_TASK_ESTIMATE_MINUTES);
+        let estimated = task
+            .estimated_minutes
+            .unwrap_or(DEFAULT_TASK_ESTIMATE_MINUTES);
         let mut remaining = estimated;
         let mut is_first = true;
 
@@ -285,8 +287,8 @@ mod tests {
         )];
         let result = assign_tasks_to_blocks(&blocks, &tasks, "2026-03-18", today());
         assert_eq!(result.len(), 2);
-        assert_eq!(result[0].is_continuation, false);
-        assert_eq!(result[1].is_continuation, true);
+        assert!(!result[0].is_continuation);
+        assert!(result[1].is_continuation);
         assert_eq!(result[0].task_id, Some("1".to_string()));
         assert_eq!(result[1].task_id, Some("1".to_string()));
     }

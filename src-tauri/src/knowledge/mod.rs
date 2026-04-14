@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 pub mod frontmatter;
 pub mod index;
 pub mod ingest;
