@@ -15,7 +15,7 @@ Element is a desktop task orchestration platform built with Tauri 2.x (Rust) + R
 - ✅ **v1.6 Clarity** -- Phases 31-35 (shipped 2026-04-05)
 - ✅ **v1.7 Test Foundations** -- Phases 36-40 (shipped 2026-04-06)
 - ✅ **v1.8 Plugin-First Knowledge** -- Phases 41-46 (shipped 2026-04-10)
-- 🚧 **v1.9 Don't Lose the Plot** -- Phases 47-51 (in progress)
+- ✅ **v1.9 Don't Lose the Plot** -- Phases 47-51 (shipped 2026-04-13) -- [archive](milestones/v1.9-ROADMAP.md)
 
 ## Phases
 
@@ -120,96 +120,20 @@ Element is a desktop task orchestration platform built with Tauri 2.x (Rust) + R
 
 </details>
 
-### v1.9 Don't Lose the Plot (In Progress)
+<details>
+<summary>v1.9 Don't Lose the Plot (Phases 47-51) -- SHIPPED 2026-04-13</summary>
 
-**Milestone Goal:** Make Element usable for real dogfooding -- users see goals and progress, not GSD internals, with briefings and scheduling that account for real available time.
+- [x] Phase 47: Goal Model Foundation (4/4 plans) -- completed 2026-04-11
+- [x] Phase 48: Simplified Project View (2/2 plans) -- completed 2026-04-11
+- [x] Phase 49: Goal-Oriented Briefing (3/3 plans) -- completed 2026-04-11
+- [x] Phase 50: Conversational Briefing (3/3 plans) -- completed 2026-04-11
+- [x] Phase 51: Smart Scheduling & Execution Routing (4/4 plans) -- completed 2026-04-11
 
-**Phase Numbering:**
-- Integer phases (47-51): Planned milestone work
-- Decimal phases (47.1, 47.2): Urgent insertions (marked with INSERTED)
-
-- [x] **Phase 47: Goal Model Foundation** - Deadlines on goals, progress computation from tasks, and catch-up mode for returning after a break (completed 2026-04-11)
-- [x] **Phase 48: Simplified Project View** - Goal-first default view hiding GSD internals, with technical details available on demand (completed 2026-04-11)
-- [x] **Phase 49: Goal-Oriented Briefing** - Briefing pipeline rewritten around goals, deadlines, available time, and carryover from yesterday (completed 2026-04-11)
-- [x] **Phase 50: Conversational Briefing** - Briefing becomes a dialogue where AI discusses the day and learns user preferences (completed 2026-04-11)
-- [x] **Phase 51: Smart Scheduling & Execution Routing** - Meeting-aware task sizing, auto-selected execution tiers, and goal-level capacity projections (completed 2026-04-11)
+</details>
 
 ## Phase Details
 
-### Phase 47: Goal Model Foundation
-**Goal**: Users can set deadlines on project goals, see real progress, and recover cleanly after time away
-**Depends on**: Phase 46 (v1.8 complete; goal hero card exists from v1.6 Phase 34)
-**Requirements**: GOAL-01, GOAL-02, GOAL-03
-**Success Criteria** (what must be TRUE):
-  1. User can set and edit a deadline date on any project goal, and the deadline is visible on the goal hero card and in the hub goals tree
-  2. Every project with an active goal shows a progress bar (percentage) computed from completed vs total tasks in the active phase
-  3. User returning after days away can trigger "catch up" to bulk-skip or reschedule all overdue/stale tasks and start fresh from today
-**Plans**: 4 plans
-Plans:
-- [x] 47-00-PLAN.md — Wave 0: test stubs for progress, date-utils, DeadlineChip, CatchUpBanner, CatchUpDialog
-- [x] 47-01-PLAN.md — Data foundation: migration, Rust models, Tauri commands, TS types, progress utility
-- [x] 47-02-PLAN.md — Deadline + progress UI: DeadlineChip, GoalHeroCard, GoalsTree enhancements
-- [x] 47-03-PLAN.md — Catch-up flow: banner, dialog, bulk skip/reschedule/keep actions
-
-### Phase 48: Simplified Project View
-**Goal**: Users see their project through the lens of goals and tasks, not GSD implementation details
-**Depends on**: Phase 47 (goal model with deadlines and progress computation)
-**Requirements**: VIEW-01, VIEW-02
-**Success Criteria** (what must be TRUE):
-  1. Opening a project shows goal name, deadline, progress bar, and a flat list of actionable tasks as the default view -- no phases visible
-  2. User can expand a "Technical Details" section to reveal the full phase/task tree when they need GSD-level detail
-  3. The flat task list shows tasks from the current active phase in a sensible order (priority, then creation order)
-**Plans**: 2 plans
-
-Plans:
-- [x] 48-01-PLAN.md — Pure functions (active phase detection, task sorting, deadline display) + StatusIcon extraction + GoalHeroCard enhancement
-- [x] 48-02-PLAN.md — FlatTaskList component + ProjectDetail restructuring with Technical Details accordion
-
-**UI hint**: yes
-
-### Phase 49: Goal-Oriented Briefing
-**Goal**: Daily briefing speaks in terms of goals and deadlines with awareness of the user's real available time
-**Depends on**: Phase 47 (goal model for goal-oriented content), existing calendar sync (v1.5)
-**Requirements**: BRIEF-01, BRIEF-02, BRIEF-03, BRIEF-04
-**Success Criteria** (what must be TRUE):
-  1. Daily briefing organizes recommendations by goal and deadline rather than listing projects generically
-  2. Briefing factors in today's meeting load and available free time when suggesting what to work on
-  3. Tasks scheduled for yesterday that were not completed appear prominently at the top of the briefing as carryover
-  4. When meeting load leaves insufficient time for approaching deadlines, the briefing surfaces a conflict warning
-**Plans**: 3 plans
-Plans:
-- [x] 49-01-PLAN.md — Rust backend: goal-enriched scoring, carryover, time context, conflicts, structured injection + TS types
-- [x] 49-02-PLAN.md — New React components: CarryoverSection, GoalSummaryDashboard, DeadlineRiskBanner
-- [x] 49-03-PLAN.md — HubCenterPanel wiring + BriefingProjectCard enrichment + visual checkpoint
-**UI hint**: yes
-
-### Phase 50: Conversational Briefing
-**Goal**: The daily briefing becomes an interactive dialogue rather than a static report
-**Depends on**: Phase 49 (goal-oriented briefing content pipeline)
-**Requirements**: BRIEF-05
-**Success Criteria** (what must be TRUE):
-  1. After the initial briefing renders, user can ask follow-up questions or push back on recommendations in a conversational flow
-  2. The AI adapts its recommendations based on user responses within the session (e.g., "I want to focus on X today" reshapes the plan)
-**Plans**: 3 plans
-Plans:
-- [x] 50-01-PLAN.md — Store extensions (isCollapsed, pendingInput) + buildSystemPrompt BriefingJSON injection
-- [x] 50-02-PLAN.md — New components: PinnedBriefingCard, BriefingChips, SuggestedPrompts, CollapsedBriefingSummary
-- [x] 50-03-PLAN.md — HubCenterPanel layout refactor + HubChat wiring + visual checkpoint
-**UI hint**: yes
-
-### Phase 51: Smart Scheduling & Execution Routing
-**Goal**: The system intelligently sizes tasks to available time and picks the right execution approach without user intervention
-**Depends on**: Phase 47 (goal model for complexity assessment), existing calendar sync and scheduling engine (v1.5)
-**Requirements**: SCHED-01, SCHED-02, SCHED-03
-**Success Criteria** (what must be TRUE):
-  1. On days with heavy meeting load, the scheduler suggests smaller/quicker tasks that fit available time blocks
-  2. AI automatically selects Quick, Medium, or GSD execution tier for new tasks based on goal complexity -- no manual tier picker needed
-  3. User can see a goal-level capacity projection showing days remaining, hours available, and hours estimated to complete
-**Plans**: 3 plans
-Plans:
-- [x] 51-01-PLAN.md — Rust types + pure functions: meeting load, task filtering, capacity projection, auto tier
-- [x] 51-02-PLAN.md — Tauri commands + generate_schedule integration + auto tier wiring
-- [x] 51-03-PLAN.md — Frontend: TS types, CapacityStatRow, TierBadge, GoalHeroCard + TaskDetail wiring
+<!-- v1.9 phase details archived to milestones/v1.9-ROADMAP.md -->
 
 ## Progress
 

@@ -8,20 +8,15 @@ Element is a desktop project management platform with an AI-first approach — i
 
 The AI agent must reliably orchestrate project work — planning, executing, and monitoring across all projects so the user focuses on decisions, not mechanics.
 
-## Current Milestone: v1.9 Don't Lose the Plot
+## Current Milestone: _planning next_
 
-**Goal:** Make Element usable for real dogfooding — users see goals and progress, not GSD internals, with briefings and scheduling that account for real available time.
-
-**Target features:**
-- Goal-first project model: each project has one active goal with deadline, goals = milestones presented in user-language
-- Simplified project view: hide GSD phases, show goal + progress bar + plain-language tasks
-- Smart execution routing: AI picks task complexity (quick/medium/GSD) based on goal
-- Improved daily briefing: oriented around goals, available time, and what was left unfinished
-- Meeting-aware scheduling: factor real calendar load into prioritization
+Previous milestone v1.9 "Don't Lose the Plot" shipped 2026-04-13. Next milestone will be defined via `/gsd-new-milestone` — likely v2.0 targeting Windows deployment + onboarding wizard for the 2026-04-12 work deadline (now overdue, ship ASAP).
 
 ## Current State
 
-**Shipped:** v1.7 Test Foundations (2026-04-06)
+**Shipped:** v1.9 Don't Lose the Plot (2026-04-13) — 5 phases, 16 plans. Delivered: goal-first project view with deadlines and progress, catch-up flow for overdue tasks, goal-oriented and conversational briefings, meeting-aware smart scheduling with auto execution tiers.
+
+**Shipped previously:** v1.7 Test Foundations (2026-04-06)
 **Codebase:** ~170K LOC across 200+ files (Rust + TypeScript)
 **Tech stack:** Tauri 2.x, React 19, SQLite, Zustand, shadcn/ui, Tailwind CSS, xterm.js, tauri-plugin-pty, reqwest, tokio, keyring
 
