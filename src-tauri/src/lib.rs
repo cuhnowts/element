@@ -14,6 +14,7 @@ mod engine;
 mod heartbeat;
 mod models;
 mod knowledge;
+mod path_fixer;
 mod plugins;
 mod scheduling;
 #[cfg(test)]
@@ -47,6 +48,8 @@ use commands::workflow_commands::*;
 use db::connection::Database;
 
 pub fn run() {
+    path_fixer::fix_path_from_login_shell();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .setup(|app| {
