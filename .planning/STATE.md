@@ -1,12 +1,13 @@
 ---
 gsd_state_version: 1.0
 milestone: v1.10
-milestone_name: Ship to Windows
-status: Defining requirements
-stopped_at: Milestone v1.10 initialization
-last_updated: "2026-04-13T00:00:00.000Z"
+milestone_name: milestone
+status: planning
+stopped_at: Phase 52 context gathered
+last_updated: "2026-04-29T22:44:08.694Z"
+last_activity: 2026-04-13 — Roadmap created for v1.10 milestone
 progress:
-  total_phases: 0
+  total_phases: 5
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,23 +18,25 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-04-10)
+See: .planning/PROJECT.md (updated 2026-04-13)
 
 **Core value:** The AI agent must reliably orchestrate project work -- planning, executing, and monitoring across all projects so the user focuses on decisions, not mechanics.
-**Current focus:** Milestone v1.10 — Ship to Windows (defining requirements)
+**Current focus:** Phase 52 — Windows Build Foundation (v1.10 "Ship to Windows")
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-04-13 — Milestone v1.10 started
+Phase: 52 of 56 (Windows Build Foundation)
+Plan: 0 of ? in current phase
+Status: Ready to plan
+Last activity: 2026-04-13 — Roadmap created for v1.10 milestone
+
+Progress: [░░░░░░░░░░] 0%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 88+ (v1.0-v1.8)
+- Total plans completed: 88+ (v1.0-v1.9)
 - Average duration: carried from previous milestones
 - Total execution time: carried from previous milestones
 
@@ -48,7 +51,8 @@ Last activity: 2026-04-13 — Milestone v1.10 started
 - v1.6: 5 phases in 1 day
 - v1.7: 5 phases in 1 day
 - v1.8: 6 phases in 3 days
-- Trend: Accelerating
+- v1.9: 10 phases, 16 plans
+- Trend: Stable / accelerating
 
 *Updated after each plan completion*
 
@@ -57,14 +61,14 @@ Last activity: 2026-04-13 — Milestone v1.10 started
 ### Decisions
 
 Decisions are logged in PROJECT.md Key Decisions table.
-Recent decisions affecting current work:
+Scope decisions locked for v1.10:
 
-- [v1.9 scope]: One active goal per project (not multiple) -- enforces focus
-- [v1.9 scope]: No plain-language task rewriting in v1 (VIEW-03 deferred)
-- [v1.9 scope]: No goal history/archiving in v1 (GOAL-04 deferred)
-- [v1.8]: Plugin skill dispatch via SkillHandlerRegistry -- reusable for v1.9 briefing skills
-- [Phase 44]: Core plugins use CORE_HANDLERS map for direct dispatch; user plugins use plugin.json + dynamic import
-- [Phase 47]: Wave 0 test stubs import only vitest, not implementation modules (which do not exist yet)
+- **Ship unsigned** for v1.10 — accept SmartScreen "More info → Run anyway"; code signing deferred
+- **Bundle Node runtime** in the Windows installer — no user Node install path
+- **Five named test scenarios** — empty, fresh-start, overdue-crunch, blocked-project, calendar-heavy
+- **NSIS** as the primary Windows installer format (MSI deferred)
+- **Windows 11 only** for v1.10 (Windows 10 deferred)
+- **Module naming:** `first_run_commands.rs` (avoid collision with existing `onboarding_commands.rs`)
 
 ### Pending Todos
 
@@ -72,11 +76,13 @@ None yet.
 
 ### Blockers/Concerns
 
-- Backlog 999.2: scheduling_commands.rs passes empty calendar events to scheduler -- Phase 51 (SCHED-01) will need to fix this as a prerequisite
-- Briefing pipeline has 3 tightly-coupled change points (manifest, prompt, UI) -- sequence carefully in Phase 49
+- **Work-machine acceptance is the non-negotiable gate** (Phase 56). 2026-04-12 deadline already slipped 1 day; dogfooding at work depends on this milestone shipping fast.
+- **PTY/ConPTY on the actual work machine** is the #1 technical risk — smoke-test early in Phase 53.
+- **MCP sidecar Node bundling** is new territory; validate in Phase 53.
+- **Corporate IT policy constraints** on the work machine are unknown until Phase 56 — may surface install/firewall/updater issues.
 
 ## Session Continuity
 
-Last session: 2026-04-11T11:31:59.417Z
-Stopped at: Completed 47-00-PLAN.md
-Resume file: None
+Last session: 2026-04-29T22:44:08.691Z
+Stopped at: Phase 52 context gathered
+Resume file: .planning/phases/52-windows-build-foundation/52-CONTEXT.md
