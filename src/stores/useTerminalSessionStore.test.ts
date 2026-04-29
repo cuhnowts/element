@@ -47,7 +47,7 @@ describe("useTerminalSessionStore", () => {
 
   it("switchSession changes the active session", () => {
     const store = useTerminalSessionStore.getState();
-    const _id1 = store.createSession("proj1", "Shell 1", "shell");
+    store.createSession("proj1", "Shell 1", "shell");
     const id2 = store.createSession("proj1", "Shell 2", "shell");
 
     useTerminalSessionStore.getState().switchSession("proj1", id2);
@@ -113,7 +113,7 @@ describe("useTerminalSessionStore", () => {
     const store = useTerminalSessionStore.getState();
     const id1 = store.createSession("proj1", "Shell 1", "shell");
     const id2 = store.createSession("proj1", "Shell 2", "shell");
-    const _id3 = store.createSession("proj1", "Shell 3", "shell");
+    store.createSession("proj1", "Shell 3", "shell");
 
     // Make id2 active
     useTerminalSessionStore.getState().switchSession("proj1", id2);
@@ -176,7 +176,7 @@ describe("useTerminalSessionStore", () => {
     expect(killFn).toHaveBeenCalledWith("SIGTERM");
 
     // Simulate process exiting before timeout
-    exitCallback?.({ exitCode: 0 });
+    (exitCallback as ((exit: { exitCode: number }) => void) | null)?.({ exitCode: 0 });
     await promise;
 
     // SIGKILL should NOT have been called

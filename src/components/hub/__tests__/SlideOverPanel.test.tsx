@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { act } from "react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
 import { SlideOverPanel } from "../SlideOverPanel";
 

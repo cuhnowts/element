@@ -28,7 +28,7 @@ interface BriefingContentProps {
 }
 
 export function BriefingContent({ scheduleBlocks, scheduleLoading }: BriefingContentProps) {
-  const content = useBriefingStore((s) => s.briefingContent);
+  const content = useBriefingStore((s) => s.briefingData?.summary ?? "");
   const status = useBriefingStore((s) => s.briefingStatus);
   const updateTask = useStore((s) => s.updateTask);
   const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(loadDismissed);

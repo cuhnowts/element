@@ -6,7 +6,7 @@ import {
   timeToPixelOffset,
 } from "./calendarLayout";
 import type { MergedEvent } from "./calendarTypes";
-import { EVENT_MIN_HEIGHT, MAX_OVERLAP_COLUMNS, SLOT_HEIGHT } from "./calendarTypes";
+import { MAX_OVERLAP_COLUMNS, SLOT_HEIGHT } from "./calendarTypes";
 
 function makeEvent(
   overrides: Partial<MergedEvent> & { startMinutes: number; endMinutes: number },
@@ -15,8 +15,6 @@ function makeEvent(
     id: overrides.id ?? "evt-1",
     type: overrides.type ?? "meeting",
     title: overrides.title ?? "Test Event",
-    startMinutes: overrides.startMinutes,
-    endMinutes: overrides.endMinutes,
     allDay: overrides.allDay ?? false,
     ...overrides,
   };

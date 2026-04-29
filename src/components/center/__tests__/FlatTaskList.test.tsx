@@ -138,8 +138,7 @@ describe("FlatTaskList", () => {
 
     it("renders priority dot for high tasks", () => {
       const tasks = makeTasks([{ title: "High", priority: "high" }]);
-      const { container } = render(<FlatTaskList tasks={tasks} {...defaultHandlers} />);
-      const dot = container.querySelector('[class*="bg-[oklch"]') || container.querySelector(".bg-\\[oklch\\(0\\.705_0\\.213_47\\.604\\)\\]");
+      render(<FlatTaskList tasks={tasks} {...defaultHandlers} />);
       // High priority uses oklch color
       const listItem = screen.getByRole("listitem");
       const dots = listItem.querySelectorAll(".rounded-full");

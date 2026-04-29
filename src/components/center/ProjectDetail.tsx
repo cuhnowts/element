@@ -34,10 +34,10 @@ import { AiPlanReview } from "./AiPlanReview";
 import { FlatTaskList } from "./FlatTaskList";
 import { GoalHeroCard } from "./GoalHeroCard";
 import { PhaseRow } from "./PhaseRow";
+import { findActivePhase } from "./projectDetailUtils";
 import { type PlanningTier, TierSelectionDialog } from "./TierSelectionDialog";
 import { UnassignedBucket } from "./UnassignedBucket";
 import { WorkspaceButton } from "./WorkspaceButton";
-import { findActivePhase } from "./projectDetailUtils";
 
 // --- Exported helpers for testing ---
 
@@ -147,7 +147,7 @@ export function ProjectDetail() {
       setName(project.name);
       setDescription(project.description);
     }
-  }, [project?.id, project.description, project]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [project?.id, project?.description, project]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Listen for plan-output events from Tauri backend
   useEffect(() => {
@@ -180,6 +180,13 @@ export function ProjectDetail() {
   }, [onboardingStep, loadProjects, loadPhases, loadTasks, selectedProjectId]);
 
   const openTerminal = useWorkspaceStore((s) => s.openTerminal);
+
+  // Active phase derivation (D-11, D-13)
+  const activePhase = useMemo(() => findActivePhase(phases, tasks), [phases, tasks]);
+  const activePhaseTasksRaw = useMemo(
+    () => (activePhase ? tasksForPhase(tasks, activePhase.id) : tasks),
+    [tasks, activePhase],
+  );
 
   if (!project) return null;
 
@@ -262,16 +269,6 @@ export function ProjectDetail() {
       apiUpdateProject(project.id, project.name, value);
     }, 800);
   };
-
-  // Active phase derivation (D-11, D-13)
-  const activePhase = useMemo(
-    () => findActivePhase(phases, tasks),
-    [phases, tasks],
-  );
-  const activePhaseTasksRaw = useMemo(
-    () => (activePhase ? tasksForPhase(tasks, activePhase.id) : tasks),
-    [tasks, activePhase],
-  );
 
   // Progress (scoped to active phase for hero card)
   const { complete, total } = computeProgress(activePhaseTasksRaw);
@@ -464,9 +461,7 @@ export function ProjectDetail() {
       {/* 5. Technical Details Accordion (D-08, D-09, D-10) */}
       <Accordion>
         <AccordionItem>
-          <AccordionTrigger className="text-sm font-medium">
-            Technical Details
-          </AccordionTrigger>
+          <AccordionTrigger className="text-sm font-medium">Technical Details</AccordionTrigger>
           <AccordionContent>
             <div className="space-y-1">
               <DndContext

@@ -1,4 +1,4 @@
-import { addDays, addWeeks, endOfWeek, format, startOfWeek } from "date-fns";
+import { addDays, addWeeks, format, startOfWeek } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,6 @@ export function CalendarHeader() {
       return format(date, "EEE, MMM d");
     }
     const weekStart = startOfWeek(date, { weekStartsOn: 1 });
-    const _weekEnd = endOfWeek(date, { weekStartsOn: 1 });
     // Show Mon-Fri (work week)
     const fri = addDays(weekStart, 4);
     return `${format(weekStart, "MMM d")} - ${format(fri, "MMM d")}`;

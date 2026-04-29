@@ -21,7 +21,6 @@ export function useCalendarEvents(dateStr: string): {
   isLoading: boolean;
 } {
   const calendarEvents = useStore((s) => s.calendarEvents);
-  const _calendarAccounts = useStore((s) => s.calendarAccounts);
   const [workBlocks, setWorkBlocks] = useState<WorkBlock[]>([]);
 
   // Fetch work blocks for the selected date
