@@ -1,280 +1,108 @@
-# Roadmap: Element
+# Roadmap — v1.10 "Ship to Windows"
 
-## Overview
-
-Element is a desktop task orchestration platform built with Tauri 2.x (Rust) + React 19. The roadmap moves through capability layers, each delivering a complete, usable feature set.
-
-## Milestones
-
-- ✅ **v1.0 MVP** -- Phases 1-5 (shipped 2026-03-22) -- [archive](milestones/v1.0-ROADMAP.md)
-- ✅ **v1.1 Project Manager** -- Phases 6-11 (shipped 2026-03-25) -- [archive](milestones/v1.1-ROADMAP.md)
-- ✅ **v1.2 Intelligent Planning** -- Phases 12-16 (shipped 2026-03-28) -- [archive](milestones/v1.2-ROADMAP.md)
-- ✅ **v1.3 Foundation & Execution** -- Phases 17-21 (shipped 2026-04-01) -- [archive](milestones/v1.3-ROADMAP.md)
-- ✅ **v1.4 Daily Hub** -- Phases 22-25 (shipped 2026-04-03) -- [archive](milestones/v1.4-ROADMAP.md)
-- ✅ **v1.5 Time Bounded** -- Phases 26-30 (shipped 2026-04-05) -- [archive](milestones/v1.5-ROADMAP.md)
-- ✅ **v1.6 Clarity** -- Phases 31-35 (shipped 2026-04-05)
-- ✅ **v1.7 Test Foundations** -- Phases 36-40 (shipped 2026-04-06)
-- ✅ **v1.8 Plugin-First Knowledge** -- Phases 41-46 (shipped 2026-04-10)
-- ✅ **v1.9 Don't Lose the Plot** -- Phases 47-51 (shipped 2026-04-13) -- [archive](milestones/v1.9-ROADMAP.md)
+**Milestone:** v1.10 Ship to Windows
+**Granularity:** standard
+**Phases:** 5 (Phase 52 → Phase 56)
+**Requirements mapped:** 35 / 35
 
 ## Phases
 
-<details>
-<summary>v1.0 MVP (Phases 1-5) -- SHIPPED 2026-03-22</summary>
-
-- [x] Phase 1: Desktop Shell and Task Foundation (3/3 plans) -- completed 2026-03-16
-- [x] Phase 2: Task UI and Execution History (6/6 plans) -- completed 2026-03-16
-- [x] Phase 2.1: Daily UX Foundation (4/4 plans, INSERTED) -- completed 2026-03-16
-- [x] Phase 3: Workflows and Automation (5/5 plans) -- completed 2026-03-17
-- [x] Phase 4: Plugin System (5/5 plans) -- completed 2026-03-18
-- [x] Phase 5: AI and Smart Scheduling (6/6 plans) -- completed 2026-03-19
-
-</details>
-
-<details>
-<summary>v1.1 Project Manager (Phases 6-11) -- SHIPPED 2026-03-25</summary>
-
-- [x] Phase 6: Data Foundation and Theme System (3/3 plans) -- completed 2026-03-22
-- [x] Phase 7: Project Phases and Directory Linking (3/3 plans) -- completed 2026-03-22
-- [x] Phase 8: File Explorer (3/3 plans) -- completed 2026-03-22
-- [x] Phase 9: Embedded Terminal (2/2 plans) -- completed 2026-03-23
-- [x] Phase 10: AI Project Onboarding (3/3 plans) -- completed 2026-03-23
-- [x] Phase 11: Workspace Integration and AI Context (3/3 plans) -- completed 2026-03-25
-
-</details>
-
-<details>
-<summary>v1.2 Intelligent Planning (Phases 12-16) -- SHIPPED 2026-03-28</summary>
-
-- [x] Phase 12: CLI Settings and Schema Foundation (2/2 plans) -- completed 2026-03-28
-- [x] Phase 13: Adaptive Context Builder (1/1 plans) -- completed 2026-03-28
-- [x] Phase 14: Planning Tier Decision Tree and Execution Mode (4/4 plans) -- completed 2026-03-28
-- [x] Phase 15: .planning/ Folder Sync (2/2 plans) -- completed 2026-03-28
-- [x] Phase 16: Onboarding Skill and Context Delivery (1/1 plans) -- completed 2026-03-28
-
-</details>
-
-<details>
-<summary>v1.3 Foundation & Execution (Phases 17-21) -- SHIPPED 2026-04-01</summary>
-
-- [x] Phase 17: Tech Debt Cleanup (2/2 plans) -- completed 2026-03-30
-- [x] Phase 18: UI Polish (3/3 plans) -- completed 2026-03-30
-- [x] Phase 19: Multi-Terminal Sessions (3/3 plans) -- completed 2026-03-30
-- [x] Phase 20: Notification System (2/2 plans) -- completed 2026-04-01
-- [x] Phase 21: Central AI Agent (6/6 plans) -- completed 2026-04-01
-
-</details>
-
-<details>
-<summary>v1.4 Daily Hub (Phases 22-25) -- SHIPPED 2026-04-03</summary>
-
-- [x] Phase 22: Hub Shell and Goals Tree (3/3 plans) -- completed 2026-04-02
-- [x] Phase 23: Context Manifest and AI Briefing (2/2 plans) -- completed 2026-04-03
-- [x] Phase 24: Hub Chat (3/3 plans) -- completed 2026-04-03
-- [x] Phase 25: Bot Skills and MCP Write Tools (4/4 plans) -- completed 2026-04-03
-
-</details>
-
-<details>
-<summary>v1.5 Time Bounded (Phases 26-30) -- SHIPPED 2026-04-05</summary>
-
-- [x] Phase 26: Calendar Sync Foundation (2/2 plans) -- completed 2026-04-04
-- [x] Phase 27: Hub Calendar View (3/3 plans) -- completed 2026-04-04
-- [x] Phase 28: Due Dates & Daily Planning (3/3 plans) -- completed 2026-04-04
-- [x] Phase 29: Calendar MCP Tools (2/2 plans) -- completed 2026-04-04
-- [x] Phase 30: Heartbeat & Schedule Negotiation (3/3 plans) -- completed 2026-04-05
-
-</details>
-
-<details>
-<summary>v1.6 Clarity (Phases 31-35) -- SHIPPED 2026-04-05</summary>
-
-- [x] Phase 31: Drawer Consolidation (2/2 plans) -- completed 2026-04-05
-- [x] Phase 32: Hub Layout Overhaul (2/2 plans) -- completed 2026-04-05
-- [x] Phase 33: Briefing Rework (4/4 plans) -- completed 2026-04-05
-- [x] Phase 34: Goal-First Project Detail (3/3 plans) -- completed 2026-04-05
-- [x] Phase 35: Bug Fixes & Polish (1/1 plans) -- completed 2026-04-05
-
-</details>
-
-<details>
-<summary>v1.7 Test Foundations (Phases 36-40) -- SHIPPED 2026-04-06</summary>
-
-- [x] Phase 36: Linting Foundation (2/3 plans) -- completed 2026-04-05
-- [x] Phase 37: Test Infrastructure & Core Tests (3/3 plans) -- completed 2026-04-06
-- [x] Phase 38: Error Logger (2/2 plans) -- completed 2026-04-06
-- [x] Phase 39: Claude Code Hooks (1/1 plans) -- completed 2026-04-06
-- [x] Phase 40: Testing MCP Server (0/2 plans) -- completed 2026-04-06
-
-</details>
-
-<details>
-<summary>v1.8 Plugin-First Knowledge (Phases 41-46) -- SHIPPED 2026-04-10</summary>
-
-- [x] Phase 41: Plugin Infrastructure Evolution (3/3 plans) -- completed 2026-04-07
-- [x] Phase 42: Knowledge Plugin Implementation (0/1 plans) -- completed 2026-04-10
-- [x] Phase 43: Hub Chat Plugin Skill Dispatch (0/1 plans) -- completed 2026-04-10
-- [x] Phase 44: MCP Plugin Tool Bridge (0/1 plans) -- completed 2026-04-10
-- [x] Phase 45: Test Suite (0/0 plans) -- completed 2026-04-10
-- [x] Phase 46: Bug Fixes (0/1 plans) -- completed 2026-04-10
-
-</details>
-
-<details>
-<summary>v1.9 Don't Lose the Plot (Phases 47-51) -- SHIPPED 2026-04-13</summary>
-
-- [x] Phase 47: Goal Model Foundation (4/4 plans) -- completed 2026-04-11
-- [x] Phase 48: Simplified Project View (2/2 plans) -- completed 2026-04-11
-- [x] Phase 49: Goal-Oriented Briefing (3/3 plans) -- completed 2026-04-11
-- [x] Phase 50: Conversational Briefing (3/3 plans) -- completed 2026-04-11
-- [x] Phase 51: Smart Scheduling & Execution Routing (4/4 plans) -- completed 2026-04-11
-
-</details>
+- [ ] **Phase 52: Windows Build Foundation** — App compiles and ships as an installer that runs on Windows 11
+- [ ] **Phase 53: Runtime Parity on Windows** — PTY, shell, file-watcher, OAuth, and secrets work identically to macOS
+- [ ] **Phase 54: Test Scenario Registry** — Five named seedable scenarios power dogfooding and bug-report resets
+- [ ] **Phase 55: First-Run Onboarding Wizard** — New users reach a working app through a gated 5-step modal
+- [ ] **Phase 56: Auto-Update & Work-Machine Acceptance** — Creator uses Element end-to-end on the real work Windows machine
 
 ## Phase Details
 
-<!-- v1.9 phase details archived to milestones/v1.9-ROADMAP.md -->
+### Phase 52: Windows Build Foundation
+**Goal**: A downloadable Windows installer builds in CI and launches Element on a clean Windows 11 machine.
+**Depends on**: Nothing (milestone entry point)
+**Requirements**: WIN-01, WIN-02, WIN-03, WIN-04, WIN-06, WIN-07
+**Success Criteria** (what must be TRUE):
+  1. `cargo check --target x86_64-pc-windows-msvc` completes with zero errors (the `notify` macos_fsevent leak and any other cfg leaks are fixed)
+  2. GitHub Actions `windows-latest` job produces a downloadable NSIS `.exe` artifact on every push to the milestone branch
+  3. Installing the `.exe` on a fresh Windows 11 VM launches Element (WebView2 bootstrapper auto-installs if missing) and shows the hub
+  4. A Start Menu shortcut with `icon.ico`, a working uninstaller, and a registered AUMID appear after install
+  5. No `/` path separators remain in path-join code; `.gitattributes` enforces LF on source + `.md`; long-path manifest flag is set
+**Plans**: TBD
+**Gate**: Installer runs on a Windows 11 VM (VM is sufficient at this phase; real-machine install is deferred to Phase 56).
+
+### Phase 53: Runtime Parity on Windows
+**Goal**: Every core runtime subsystem — terminal, shell, file-watcher, OAuth, secrets, sidecar — behaves correctly on Windows.
+**Depends on**: Phase 52
+**Requirements**: WIN-05, PTY-01, PTY-02, PTY-03, PTY-04, PTY-05, PTY-06, SEC-01, SEC-02, SEC-03
+**Success Criteria** (what must be TRUE):
+  1. Opening a project terminal on Windows launches `pwsh.exe` (falling back to `powershell.exe`, then `cmd.exe`) via ConPTY with correct ANSI rendering of Claude CLI output
+  2. Closing a terminal session reaps the entire process tree — no orphan `cmd.exe` / `pwsh.exe` survive (verified via Task Manager)
+  3. Google/Outlook OAuth completes on Windows without firewall errors, using `127.0.0.1` + a randomized ephemeral port with retry on `EADDRINUSE` and an actionable timeout
+  4. SQLite lives under `%LOCALAPPDATA%`, config under `%APPDATA%`, and OAuth tokens round-trip through Windows Credential Manager (per-token split under the 2560-byte limit)
+  5. MCP sidecar starts on Windows using the bundled Node runtime (no user install) and `discover_tests`, `run_tests`, `wiki_query` all return results
+  6. Shell-invoking Rust code uses an argv allowlist (no bare `bash`/`sh`, no metacharacter blocklist); file-watcher debounce (200-500 ms) tolerates Windows file locking during editor/AV writes
+**Plans**: TBD
+**Gate**: Core loop — open project, terminal spawn, AI CLI invocation, file write, OAuth sync — works E2E on a Windows 11 VM.
+
+### Phase 54: Test Scenario Registry
+**Goal**: Any of five named scenarios can be seeded on demand and cleanly reset without schema drift.
+**Depends on**: Phase 52 (no PTY dependency; sequenced after Phase 53 as solo-dev discipline, but technically parallelizable)
+**Requirements**: SCEN-01, SCEN-02, SCEN-03, SCEN-04, SCEN-05, SCEN-06, SCEN-07, SCEN-08
+**Success Criteria** (what must be TRUE):
+  1. User can pick any of the five named scenarios — empty, fresh-start, overdue-crunch, blocked-project, calendar-heavy — from a Settings picker and see the app state reflect it within seconds
+  2. A demo-mode banner appears whenever a non-empty scenario is active
+  3. Switching scenarios wipes all prior data in a single transaction walking `sqlite_master` (including plugin-owned tables) while heartbeat and agent queue are paused via a global write lock
+  4. Every seed uses a `relativeDate()` helper and `appLocalDataDir()` — nothing breaks when loaded on a different machine, OS, or date, and the `[TEST] ` prefix convention is preserved
+  5. Seeders invoke current Tauri commands (not raw INSERTs), so migrations track automatically; CI loads every seed against HEAD schema
+**Plans**: TBD
+**UI hint**: yes
+**Gate**: Each of the five scenarios loads cleanly, switches between without residue, and passes schema-drift CI.
+
+### Phase 55: First-Run Onboarding Wizard
+**Goal**: A new user landing in Element for the first time is walked through a gated 5-step modal that leaves the app configured and usable.
+**Depends on**: Phase 54 (wizard's scenario-seed step consumes the registry)
+**Requirements**: ONB-01, ONB-02, ONB-03, ONB-04, ONB-05, ONB-06, ONB-07
+**Success Criteria** (what must be TRUE):
+  1. On first launch the 5-step modal (Welcome → AI CLI detect → Calendar OAuth optional → Scenario seed optional → Done) gates `App.tsx` and cannot be unintentionally bypassed
+  2. Closing the app mid-wizard and relaunching resumes at the exact step (`onboarding.status` persisted in `app_settings` as `in_progress:step_N`)
+  3. Every optional step has a working Skip button; skipped features degrade gracefully and a "Complete setup" banner links back later
+  4. AI CLI detection finds `claude` via `where.exe` on Windows / `which` on macOS, and offers a manual path-entry fallback when it is not on PATH
+  5. Pre-flight checks (Node, git, CLI) render as advisory green/yellow/red chips with "Continue anyway" — never blocking — and the wizard is re-runnable from Settings and via `--reset-onboarding`
+  6. Backend module is named `first_run_commands.rs` (no collision with the existing `onboarding_commands.rs` used for project-planning onboarding)
+**Plans**: TBD
+**UI hint**: yes
+**Gate**: Wizard completes on a fresh install on both macOS and Windows; resume-on-relaunch verified on both.
+
+### Phase 56: Auto-Update & Work-Machine Acceptance
+**Goal**: The creator installs Element on the real work Windows machine, completes onboarding, and runs a full project session — the non-negotiable dogfooding gate.
+**Depends on**: Phases 52, 53, 54, 55
+**Requirements**: WIN-08, ACC-01, ACC-02, ACC-03
+**Success Criteria** (what must be TRUE):
+  1. The unsigned NSIS installer runs on the creator's actual work Windows machine after clicking "More info → Run anyway" and Element launches
+  2. The first-run wizard completes end-to-end on the work machine (AI CLI detected or manually pathed, first briefing renders against real data)
+  3. At least one real "Open AI" session on the work machine drives Claude CLI through the embedded terminal end-to-end, with file edits persisting and the hub reacting to changes
+  4. `tauri-plugin-updater` is wired to a self-hosted update manifest; a test version bump is pulled and applied successfully on Windows
+**Plans**: TBD
+**Gate** (non-negotiable): The creator is actually using Element for real work on the Windows work machine.
 
 ## Progress
 
-**Execution Order:**
-Phases execute in numeric order: 47 -> 48 -> 49 -> 50 -> 51
-Note: Phase 51 depends only on Phase 47 (not 49/50), so it could be parallelized with the briefing phases if desired.
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 52. Windows Build Foundation | 0/? | Not started | - |
+| 53. Runtime Parity on Windows | 0/? | Not started | - |
+| 54. Test Scenario Registry | 0/? | Not started | - |
+| 55. First-Run Onboarding Wizard | 0/? | Not started | - |
+| 56. Auto-Update & Work-Machine Acceptance | 0/? | Not started | - |
 
-| Phase | Milestone | Plans Complete | Status | Completed |
-|-------|-----------|----------------|--------|-----------|
-| 1. Desktop Shell and Task Foundation | v1.0 | 3/3 | Complete | 2026-03-16 |
-| 2. Task UI and Execution History | v1.0 | 6/6 | Complete | 2026-03-16 |
-| 2.1 Daily UX Foundation | v1.0 | 4/4 | Complete | 2026-03-16 |
-| 3. Workflows and Automation | v1.0 | 5/5 | Complete | 2026-03-17 |
-| 4. Plugin System | v1.0 | 5/5 | Complete | 2026-03-18 |
-| 5. AI and Smart Scheduling | v1.0 | 6/6 | Complete | 2026-03-19 |
-| 6. Data Foundation and Theme System | v1.1 | 3/3 | Complete | 2026-03-22 |
-| 7. Project Phases and Directory Linking | v1.1 | 3/3 | Complete | 2026-03-22 |
-| 8. File Explorer | v1.1 | 3/3 | Complete | 2026-03-22 |
-| 9. Embedded Terminal | v1.1 | 2/2 | Complete | 2026-03-23 |
-| 10. AI Project Onboarding | v1.1 | 3/3 | Complete | 2026-03-23 |
-| 11. Workspace Integration and AI Context | v1.1 | 3/3 | Complete | 2026-03-25 |
-| 12. CLI Settings and Schema Foundation | v1.2 | 2/2 | Complete | 2026-03-28 |
-| 13. Adaptive Context Builder | v1.2 | 1/1 | Complete | 2026-03-28 |
-| 14. Planning Tier Decision Tree and Execution Mode | v1.2 | 4/4 | Complete | 2026-03-28 |
-| 15. .planning/ Folder Sync | v1.2 | 2/2 | Complete | 2026-03-28 |
-| 16. Onboarding Skill and Context Delivery | v1.2 | 1/1 | Complete | 2026-03-28 |
-| 17. Tech Debt Cleanup | v1.3 | 2/2 | Complete | 2026-03-30 |
-| 18. UI Polish | v1.3 | 3/3 | Complete | 2026-03-30 |
-| 19. Multi-Terminal Sessions | v1.3 | 3/3 | Complete | 2026-03-30 |
-| 20. Notification System | v1.3 | 2/2 | Complete | 2026-04-01 |
-| 21. Central AI Agent | v1.3 | 6/6 | Complete | 2026-04-01 |
-| 22. Hub Shell and Goals Tree | v1.4 | 3/3 | Complete | 2026-04-02 |
-| 23. Context Manifest and AI Briefing | v1.4 | 2/2 | Complete | 2026-04-03 |
-| 24. Hub Chat | v1.4 | 3/3 | Complete | 2026-04-03 |
-| 25. Bot Skills and MCP Write Tools | v1.4 | 4/4 | Complete | 2026-04-03 |
-| 26. Calendar Sync Foundation | v1.5 | 2/2 | Complete | 2026-04-04 |
-| 27. Hub Calendar View | v1.5 | 3/3 | Complete | 2026-04-04 |
-| 28. Due Dates & Daily Planning | v1.5 | 3/3 | Complete | 2026-04-04 |
-| 29. Calendar MCP Tools | v1.5 | 2/2 | Complete | 2026-04-04 |
-| 30. Heartbeat & Schedule Negotiation | v1.5 | 3/3 | Complete | 2026-04-05 |
-| 31. Drawer Consolidation | v1.6 | 2/2 | Complete | 2026-04-05 |
-| 32. Hub Layout Overhaul | v1.6 | 2/2 | Complete | 2026-04-05 |
-| 33. Briefing Rework | v1.6 | 4/4 | Complete | 2026-04-05 |
-| 34. Goal-First Project Detail | v1.6 | 3/3 | Complete | 2026-04-05 |
-| 35. Bug Fixes & Polish | v1.6 | 1/1 | Complete | 2026-04-05 |
-| 36. Linting Foundation | v1.7 | 2/3 | Complete | 2026-04-05 |
-| 37. Test Infrastructure & Core Tests | v1.7 | 3/3 | Complete | 2026-04-06 |
-| 38. Error Logger | v1.7 | 2/2 | Complete | 2026-04-06 |
-| 39. Claude Code Hooks | v1.7 | 1/1 | Complete | 2026-04-06 |
-| 40. Testing MCP Server | v1.7 | 0/2 | Complete | 2026-04-06 |
-| 41. Plugin Infrastructure Evolution | v1.8 | 3/3 | Complete | 2026-04-07 |
-| 42. Knowledge Plugin Implementation | v1.8 | 0/1 | Complete | 2026-04-10 |
-| 43. Hub Chat Plugin Skill Dispatch | v1.8 | 0/1 | Complete | 2026-04-10 |
-| 44. MCP Plugin Tool Bridge | v1.8 | 0/1 | Complete | 2026-04-10 |
-| 45. Test Suite | v1.8 | 0/0 | Complete | 2026-04-10 |
-| 46. Bug Fixes | v1.8 | 0/1 | Complete | 2026-04-10 |
-| 47. Goal Model Foundation | v1.9 | 4/4 | Complete   | 2026-04-11 |
-| 48. Simplified Project View | v1.9 | 2/2 | Complete    | 2026-04-11 |
-| 49. Goal-Oriented Briefing | v1.9 | 3/3 | Complete    | 2026-04-11 |
-| 50. Conversational Briefing | v1.9 | 3/3 | Complete   | 2026-04-11 |
-| 51. Smart Scheduling & Execution Routing | v1.9 | 4/4 | Complete   | 2026-04-11 |
+## Coverage Validation
 
-## Backlog
+- WIN: 01, 02, 03, 04, 05, 06, 07, 08 → 8/8 mapped
+  - Phase 52: WIN-01, WIN-02, WIN-03, WIN-04, WIN-06, WIN-07
+  - Phase 53: WIN-05
+  - Phase 56: WIN-08
+- PTY: 01, 02, 03, 04, 05, 06 → 6/6 mapped (all Phase 53)
+- SEC: 01, 02, 03 → 3/3 mapped (all Phase 53)
+- ONB: 01, 02, 03, 04, 05, 06, 07 → 7/7 mapped (all Phase 55)
+- SCEN: 01, 02, 03, 04, 05, 06, 07, 08 → 8/8 mapped (all Phase 54)
+- ACC: 01, 02, 03 → 3/3 mapped (all Phase 56)
 
-### Phase 999.1: Windows Cross-Platform Compatibility Fixes (BACKLOG)
-
-**Goal:** Fix platform-specific code that prevents Windows usage. Critical: `engine/shell.rs` hardcodes `sh -c` (needs `cmd /C` on Windows). Medium: `SettingsPage.tsx` shortcut only checks `metaKey` (needs `ctrlKey` fallback), `filesystem.rs` uses `/dev/null` (needs `NUL` on Windows). Low: several test files use Unix-specific paths/commands needing conditional compilation.
-**Requirements:** TBD
-**Plans:** 4/4 plans complete
-
-Plans:
-- [ ] TBD (promote with /gsd:review-backlog when ready)
-
-### Phase 999.2: Wire Calendar Events to Smart Scheduler and OAuth Setup (BACKLOG)
-
-**Goal:** Close two v1.0 tech debt items: (1) `scheduling_commands.rs:94-97` passes an empty `Vec<CalendarEvent>` to `find_open_blocks` -- replace with a query against `calendar_events` table so meetings are factored into scheduling. (2) Add runtime guard in `connect_google_calendar`/`connect_outlook_calendar` that detects placeholder OAuth client IDs and returns an actionable error, plus create `.env.example` and setup docs for registering Google/Microsoft OAuth apps.
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd:review-backlog when ready)
-
-### Phase 999.3: Plugin Skills and MCP Server Support (BACKLOG)
-
-**Goal:** Extend the plugin system so plugins can expose skills (slash-command-like capabilities) and register MCP server connections, similar to Claude Code's skill/MCP architecture. Plugins would declare skills in their manifest that appear in the workflow step picker and UI command palette. MCP server plugins would provide tool access for AI-assisted task execution -- the AI gateway routes tool calls to the appropriate MCP server based on plugin registration.
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd:review-backlog when ready)
-
-### Phase 999.4: GSD .planning/ Directory Sync (BACKLOG)
-
-**Goal:** When a directory is linked to a project, scan for `.planning/ROADMAP.md` and parse existing phases/tasks into the Element database. File watcher on `.planning/` syncs updates as GSD executes phases (e.g., SUMMARY.md created -> mark tasks complete). This would let users run `/gsd:new-project` in a linked directory and see the resulting phases and tasks visualized in the app.
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd:review-backlog when ready)
-
-### Phase 999.5: Vision-Driven Goal Planning and Covey Role Management (BACKLOG)
-
-**Goal:** Add workspace-level vision statements, SMART goals (own table), Covey 7-Habits role-based theme management, and a reconciliation layer between active work and stated goals. Helps users define where they want to be, back into themes/projects/phases/tasks, and surface when daily work drifts from what matters. Self-discovery dimension. Could be separate feature area from project management with reconciliation between the two.
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd:review-backlog when ready)
-
-### Phase 999.6: Multi-Terminal Sessions and Background Processes (BACKLOG)
-
-**Goal:** Support multiple concurrent terminal sessions per project with per-project isolation. Each session is named (e.g., "GSD Planning", "Dev Server", "Tests"). Clicking "Open AI" spawns a new named session instead of killing the existing one. Background sessions continue running when switching projects. Sessions managed with timeouts or manual cleanup to prevent resource leaks. Terminal drawer shows session tabs for switching between active sessions. Terminal CWD and session state must be scoped to the selected project -- currently the terminal persists across project switches.
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd:review-backlog when ready)
-
-### Phase 999.7: Onboarding Installation Wizard (BACKLOG)
-
-**Goal:** First-run setup flow that makes the app feel like a consumer product, not a config form. Steps: (1) User profile creation, (2) Add 2-3 projects/deliverables they're working on, (3) Configure AI tool (CLI setting), (4) AI-assisted goal structuring for each project — fast 2-3 min exercise once AI is set up, (5) Calendar linking (Google/Outlook OAuth), (6) Timeline walkthrough — add deadlines to projects. App is "locked" until onboarding completes, then fully unlocked with briefings enabled.
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd:review-backlog when ready)
-
-### Phase 999.8: Create Test Work Week (BACKLOG)
-
-**Goal:** Populate the app with realistic test data to simulate a typical work week: fake projects with phases/tasks (including overdue, blocked, approaching-deadline, and recently-completed states), fake calendar meetings spread across the week, scheduled work blocks, and varied task priorities. Enables demo, QA testing, and visual verification of features like the daily briefing, calendar view, and scoring engine without requiring real user data.
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd:review-backlog when ready)
-
-### Phase 999.9: Business Workflow Templates (BACKLOG)
-
-**Goal:** GSD-like discuss->plan->execute pattern adapted for non-engineering work (budget reviews, project proposals, vendor evaluations). Simpler structure than GSD but same orchestration model. AI breaks business tasks into steps, executes what it can (pull data, draft content, schedule meetings), surfaces decisions for human input. Leverages existing workflow engine and hub chat skills infrastructure.
-**Requirements:** TBD
-**Plans:** 0 plans
-
-Plans:
-- [ ] TBD (promote with /gsd:review-backlog when ready)
+**Total: 35 / 35 requirements mapped to exactly one phase. No orphans. No duplicates.**

@@ -8,9 +8,16 @@ Element is a desktop project management platform with an AI-first approach — i
 
 The AI agent must reliably orchestrate project work — planning, executing, and monitoring across all projects so the user focuses on decisions, not mechanics.
 
-## Current Milestone: _planning next_
+## Current Milestone: v1.10 Ship to Windows
 
-Previous milestone v1.9 "Don't Lose the Plot" shipped 2026-04-13. Next milestone will be defined via `/gsd-new-milestone` — likely v2.0 targeting Windows deployment + onboarding wizard for the 2026-04-12 work deadline (now overdue, ship ASAP).
+**Goal:** Make Element deployable on Windows and self-onboarding so new users (starting with the creator at work) can get productive without hand-holding.
+
+**Target features:**
+- Windows build + deployment (runs reliably on work Windows machine)
+- Onboarding wizard (first-run experience that configures the app end-to-end)
+- Test scenarios (seedable demo states for dogfooding and reproducible bug reports)
+
+**Key context:** Original 2026-04-12 deadline just missed; dogfooding at work depends on this milestone. Windows is a long-standing Future requirement now being promoted to Active.
 
 ## Current State
 
@@ -123,6 +130,9 @@ v1.9 Phase 49 complete: Goal-Oriented Briefing — Rust scoring engine enriched 
 - [ ] Smart execution routing: AI picks quick/medium/GSD based on goal complexity
 - [x] Improved daily briefing: oriented around goals, available time, and unfinished work — Validated in Phase 49
 - [ ] Meeting-aware scheduling: factor real calendar load into task prioritization
+- [ ] Windows support: app builds, installs, and runs on Windows with feature parity
+- [ ] Onboarding wizard: first-run experience configures AI CLI, OAuth, plugins, and seeds demo state
+- [ ] Test scenarios: reproducible seedable app states for dogfooding and bug reports
 
 ### Future
 
@@ -137,7 +147,6 @@ v1.9 Phase 49 complete: Goal-Oriented Briefing — Rust scoring engine enriched 
 - [ ] Ad-hoc workflow creation with pattern detection for automation suggestions
 - [ ] Memory system: full context model that learns user preferences, habits, and patterns
 - [ ] Code + GUI workflow definition (developers write code, GUI for visual building)
-- [ ] Windows support
 - [ ] Plugin marketplace with paid workflow plugins
 
 ### Out of Scope
@@ -224,4 +233,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-11 — Phase 49 complete (goal-oriented briefing)*
+*Last updated: 2026-04-13 — Milestone v1.10 "Ship to Windows" started*
